@@ -16,6 +16,8 @@
 @font-face{font-family:Andika;src:url(fonts/andika-400.ttf);font-display:swap}
 @font-face{font-family:Andika;src:url(fonts/andika-700.ttf);font-weight:700;font-display:swap}
 @font-face{font-family:"Patrick Hand";src:url(fonts/patrick-hand-400.ttf);font-display:swap}
+@font-face{font-family:Pacifico;src:url(fonts/pacifico.ttf);font-display:swap}
+@font-face{font-family:Grandstander;src:url(fonts/grandstander-700.ttf);font-weight:700;font-display:swap}
 :root{--bg:#FFE3E8;--paper:#FFF7F8;--ink:#3B2430;--soft:#8A6874;--sym:#E8435A;--line:#F3C4CD;
 --sabah:#FFE9C7;--sabah-i:#E79A2E;--okul:#D9ECFA;--okul-i:#3D8BC8;--aksam:#E6DFF6;--aksam-i:#7B62C0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -23,7 +25,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.4 Andika,"Trebuchet MS",sans-serif;-webkit-user-select:none;user-select:none;overflow-x:hidden;
 padding:max(16px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
 button{font:inherit;color:inherit;cursor:pointer}
-.hand{font-family:"Patrick Hand","Comic Sans MS",cursive;font-weight:400}
+.hand{font-family:Grandstander,"Patrick Hand","Comic Sans MS",cursive;font-weight:700}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
 #bg{position:fixed;inset:0;z-index:-1;background:var(--bg)}
 #bg{overflow:hidden}
@@ -96,25 +98,25 @@ body.night{--paper:#262B52;--ink:#F6F3FC;--soft:#C9C4E6;--line:#4A5090;--sabah:#
 h1,.date{color:var(--hd,var(--ink))}
 .date{opacity:.85}
 .bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.bgs button{border:2px solid var(--line);border-radius:18px;padding:6px;background:#fff;font-family:"Patrick Hand",cursive;font-size:19px;display:grid;gap:4px}
+.bgs button{border:2px solid var(--line);border-radius:18px;padding:6px;background:#fff;font-family:Grandstander,cursive;font-weight:700;font-size:19px;display:grid;gap:4px}
 .bgs button i{display:block;height:64px;border-radius:12px}
 .bgs button.on{border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
-h1{margin:0;font-size:clamp(38px,6vw,56px);line-height:1}
+h1{margin:0;font-family:Pacifico,cursive!important;font-weight:400!important;font-size:clamp(36px,5.4vw,54px);line-height:1.25}
 .hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.date{font-size:22px;color:var(--soft);margin-right:6px}
-.tb{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:6px 14px;font-family:"Patrick Hand",cursive;font-size:21px;display:flex;align-items:center;gap:6px;position:relative}
+.date{font-size:18px;color:var(--soft);margin-right:6px}
+.tb{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:6px 14px;font-family:Grandstander,cursive;font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px;position:relative}
 .tb svg{width:24px;height:24px}
 .tb.new::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--sym);border:2px solid var(--bg)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .day{border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:8px 2px 6px;text-align:center}
-.day b{display:block;font-family:"Patrick Hand",cursive;font-weight:400;font-size:22px;line-height:1.1}
+.day b{display:block;font-family:Grandstander,cursive;font-weight:700;font-size:18px;line-height:1.15}
 .day small{font-size:13px;color:var(--soft);white-space:nowrap}
 .day.on{border-color:var(--sym);background:#fff;box-shadow:0 3px 0 var(--sym)}
 .day.today b::after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--sym);margin:2px auto 0}
 .day.full{background:color-mix(in srgb,var(--sym) 18%,#fff)}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .sec{border-radius:22px;padding:12px 12px 6px;background:var(--paper);border:2px solid var(--line)}
-.sec h2{margin:0 0 8px;font-size:30px;display:flex;align-items:center;gap:8px;line-height:1}
+.sec h2{margin:0 0 8px;font-size:24px;display:flex;align-items:center;gap:8px;line-height:1}
 .sec h2 svg{width:34px;height:34px;flex:none}
 .task{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:10px 12px;margin-bottom:8px;font-size:19px;text-align:left;position:relative;transition:transform .12s}
 .task:active{transform:scale(.97)}
@@ -134,7 +136,7 @@ h1{margin:0;font-size:clamp(38px,6vw,56px);line-height:1}
 .s1 .task{background:var(--okul)}.s1 .ic{color:var(--okul-i)}
 .s2 .task{background:var(--aksam)}.s2 .ic{color:var(--aksam-i)}
 .jar{margin-top:16px;background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
-.jar .lbl{font-size:26px}
+.jar .lbl{font-size:21px}
 .jar .lbl b{color:var(--sym);font-weight:400}
 .bar{flex:1 1 260px;height:22px;background:color-mix(in srgb,var(--sym) 22%,#fff);border-radius:12px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--sym);border-radius:12px;transition:width .6s}
@@ -146,12 +148,12 @@ h1{margin:0;font-size:clamp(38px,6vw,56px);line-height:1}
 .party{text-align:center}
 .party .big{width:min(46vw,260px);height:auto;animation:beat 1s infinite;overflow:visible}
 .party .big *{fill:var(--sym);stroke:none}
-.party p{font-size:clamp(30px,5vw,46px);margin:10px 0 4px}
+.party p{font-size:clamp(26px,4vw,38px);margin:10px 0 4px}
 .party small{font-size:18px;color:var(--soft)}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.96)}45%{transform:scale(1.08)}}
 .card{background:#fff;border-radius:24px;padding:20px 22px;width:min(640px,100%);border:2px solid var(--line);position:relative}
-.card h3{margin:0 0 6px;font-size:32px;font-weight:400}
-.card h4{margin:18px 0 8px;font-size:24px;font-weight:400}
+.card h3{margin:0 0 6px;font-size:26px;font-weight:400}
+.card h4{margin:18px 0 8px;font-size:19px;font-weight:400}
 .card p{margin:0 0 10px;color:var(--soft)}
 .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);font-size:24px;line-height:1}
 .btn{border:2px solid var(--ink);background:var(--paper);border-radius:14px;padding:9px 16px;font-size:18px;display:inline-flex;align-items:center;gap:8px}
@@ -159,7 +161,7 @@ h1{margin:0;font-size:clamp(38px,6vw,56px);line-height:1}
 .btn:disabled{opacity:.4}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.pick button{border:2px solid var(--line);background:var(--paper);border-radius:18px;padding:12px 4px 8px;display:grid;justify-items:center;gap:4px;font-family:"Patrick Hand",cursive;font-size:20px}
+.pick button{border:2px solid var(--line);background:var(--paper);border-radius:18px;padding:12px 4px 8px;display:grid;justify-items:center;gap:4px;font-family:Grandstander,cursive;font-weight:700;font-size:20px}
 .pick button svg{width:46px;height:46px;overflow:visible}
 .pick button svg *{stroke-width:2;stroke-linejoin:round}
 .pick button.on{border-color:var(--ink);background:#fff;box-shadow:0 3px 0 var(--ink)}
@@ -167,27 +169,27 @@ h1{margin:0;font-size:clamp(38px,6vw,56px);line-height:1}
 input[type=file]{display:none}
 .report{width:min(980px,100%);background:#fff;border-radius:24px;border:2px solid var(--line);padding:20px 22px;position:relative}
 .rhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:12px;padding-right:50px}
-.rhead h3{margin:0;font-size:36px;font-weight:400;line-height:1}
+.rhead h3{margin:0;font-size:28px;font-weight:400;line-height:1}
 .rhead .wk{font-size:20px;color:var(--soft)}
 .nav{display:flex;gap:6px;margin-left:auto}
 .nav button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-size:22px}
 .scroll{overflow-x:auto}
 table.grid{border-collapse:collapse;width:100%;min-width:560px}
-table.grid th{font-family:"Patrick Hand",cursive;font-weight:400;font-size:19px;padding:4px 2px}
+table.grid th{font-family:Grandstander,cursive;font-weight:700;font-size:19px;padding:4px 2px}
 table.grid td{border-top:1px solid #f2dfe3;padding:5px 4px;text-align:center}
 table.grid td:first-child{text-align:left;font-size:16px;white-space:nowrap;padding-right:10px}
-table.grid tr.sh td{border:0;font-family:"Patrick Hand",cursive;font-size:20px;color:var(--soft);padding-top:10px;text-align:left}
+table.grid tr.sh td{border:0;font-family:Grandstander,cursive;font-weight:700;font-size:20px;color:var(--soft);padding-top:10px;text-align:left}
 table.grid tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 table.grid .m{width:24px;height:24px;overflow:visible}
 table.grid .m *{fill:var(--sym);stroke:none}
 table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid #e5c9cf}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 4px}
 .facts div{background:var(--paper);border-radius:16px;padding:10px 14px;border:2px solid var(--line)}
-.facts b{display:block;font-family:"Patrick Hand",cursive;font-weight:400;font-size:30px;color:var(--sym);line-height:1.1}
+.facts b{display:block;font-family:Grandstander,cursive;font-weight:700;font-size:30px;color:var(--sym);line-height:1.1}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .gal figure{margin:0;background:var(--paper);border-radius:14px;padding:8px;border:2px solid var(--line)}
 .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
-.gal figcaption{text-align:center;font-family:"Patrick Hand",cursive;font-size:19px;margin-top:4px}
+.gal figcaption{text-align:center;font-family:Grandstander,cursive;font-weight:700;font-size:19px;margin-top:4px}
 .empty{color:var(--soft)}
 .big-photo{max-width:100%;max-height:80vh;border-radius:16px;border:6px solid #fff}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
