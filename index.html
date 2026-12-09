@@ -48,7 +48,14 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 @keyframes fire{from{transform:scaleX(1)}to{transform:scaleX(.6)}}
 .hills{top:auto!important;bottom:0;width:100%;height:30vh}
 .hills svg{display:block;width:100%;height:100%}
-.fl{top:auto!important;transform-origin:50% 100%;animation:sway ease-in-out infinite alternate}
+.fw,.tr{top:auto!important;transform-origin:50% 100%}
+.fw{transform:rotate(calc(var(--lean,0) * 32deg))}
+.fl{transform-origin:50% 100%;animation:sway ease-in-out infinite alternate}
+.tr{transform:skewX(calc(var(--lean,0) * -16deg))}
+.tr .cn{transform-box:fill-box;transform-origin:50% 100%;animation:sway2 4s ease-in-out infinite alternate;transform:translateX(calc(var(--lean,0) * 14px))}
+.tr svg{display:block;height:var(--h);width:auto;overflow:visible}
+@keyframes sway2{from{rotate:-1.5deg}to{rotate:1.5deg}}
+#windBtn[hidden]{display:none}
 .fl svg{display:block;overflow:visible}
 @keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .sun{left:auto!important;right:28vw;top:1.5vh!important}
@@ -174,6 +181,7 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
   <div class="hr">
     <div class="date hand" id="date"></div>
     <button class="tb" id="openReport"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h14l4 4v20H7z"/><path d="M11 13h10M11 18h10M11 23h6"/></svg>Karne</button>
+    <button class="tb" id="windBtn" hidden><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a4 4 0 1 0-4-4M4 18h22a4 4 0 1 1-4 4M4 24h9"/></svg>Rüzgâr</button>
     <button class="tb" id="openSettings" aria-label="Ayarlar"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="4"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></svg></button>
   </div>
 </header>
@@ -208,6 +216,7 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
   <div class="pick" id="pick"></div>
   <h4 class="hand">Arka plan</h4>
   <div class="bgs" id="bgs"></div>
+  <p style="margin-top:8px"><label style="display:inline-flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="windInv" style="width:22px;height:22px"> Rüzgâr ters yöne esiyorsa işaretle</label></p>
   <h4 class="hand">Aferin sesi</h4>
   <p>Mila bir günün hepsini bitirince bu ses çalar. Kısa bir "Aferin Mila!" kaydedin.</p>
   <div class="row">
@@ -329,16 +338,19 @@ function scene(kind){
   h+=`<div class="rocket" style="top:2vh;animation-delay:12s">${rocketSvg}</div>`;
   if(kind==='garden'){
     h+=`<div class="hills"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 120 Q300 20 620 100 T1200 70 V300 H0z" fill="#B9E4C2"/><path d="M0 190 Q260 130 540 190 T1200 170 V300 H0z" fill="#8FD3A2"/></svg></div>`;
+
+    const treeSvg=(c1,c2,fruit)=>`<svg viewBox="0 0 120 200"><path d="M54 200 L56 120 Q50 104 40 96 M56 130 Q66 110 78 104 M64 200 L62 120" stroke="#8B5A3C" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="52" y="118" width="14" height="82" rx="5" fill="#8B5A3C"/><g class="cn"><circle cx="60" cy="62" r="44" fill="${c1}"/><circle cx="30" cy="84" r="30" fill="${c1}"/><circle cx="92" cy="82" r="30" fill="${c1}"/><circle cx="48" cy="48" r="26" fill="${c2}"/><circle cx="80" cy="56" r="20" fill="${c2}" opacity=".8"/>${fruit?[[40,70],[78,80],[62,40],[94,62],[26,92]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${fruit}"/>`).join(''):''}</g></svg>`;
+    [[2,5,17,'#6DBE7E','#8FD39B','#E8435A'],[24,8,13,'#5FAF72','#84CB92',''],[44,4,15,'#6DBE7E','#93D6A0','#FFB020'],[66,7,13,'#5FAF72','#84CB92',''],[87,4,17,'#5AA86C','#7DC68C','#E8435A']].forEach(([x,b,hh,c1,c2,f])=>{h+=`<div class="tr" style="left:${x}vw;bottom:${b}vh;--h:${hh}vh">${treeSvg(c1,c2,f)}</div>`});
     const cols=['#F6A5C0','#FFD66B','#FFFFFF','#C8A6F2','#FF8FA3'];
     for(let i=0;i<24;i++){const x=(i/24*100+r()*3).toFixed(1),b=(r()*9+1).toFixed(1),hh=Math.round(44+r()*30),d=(2.2+r()*2).toFixed(1);
-      h+=`<div class="fl" style="left:${x}vw;bottom:${b}vh;animation-duration:${d}s;animation-delay:-${(r()*3).toFixed(1)}s">${flowerSvg(cols[i%5],hh)}</div>`}
+      h+=`<div class="fw" style="left:${x}vw;bottom:${b}vh"><div class="fl" style="animation-duration:${d}s;animation-delay:-${(r()*3).toFixed(1)}s">${flowerSvg(cols[i%5],hh)}</div></div>`}
   }
   return h;
 }
 const applyBg=()=>{const t=THEMES[store.bg]||THEMES.pembe;$('bg').style.background=t.layer;$('bg').innerHTML=t.scene?scene(t.scene):'';document.body.classList.toggle('scenic',!!t.scene);const r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--hd',t.hd);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bg};
 function renderBgs(){$('bgs').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-bg="${k}" class="${(store.bg||'pembe')===k?'on':''}"><i style='background:${(t.sw||t.layer).replace(/'/g,"%27")}'></i>${t.name}</button>`).join('')}
-$('bgs').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;store.bg=b.dataset.bg;save();applyBg();renderBgs()};
+$('bgs').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;store.bg=b.dataset.bg;save();applyBg();renderBgs();windUI()};
 const applySym=()=>document.documentElement.style.setProperty('--sym',S().color);
 
 /* photos */
@@ -416,7 +428,7 @@ function renderPick(){
   $('pick').innerHTML=Object.entries(SYMS).map(([k,s])=>`<button data-sym="${k}" class="${store.sym===k?'on':''}"><svg viewBox="${s.vb}" style="color:${s.color}">${s.svg.replace('<path','<path fill="'+s.color+'" stroke="'+s.color+'"').replace('<circle','<circle')}</svg>${s.name}</button>`).join('');
 }
 $('pick').onclick=e=>{const b=e.target.closest('[data-sym]');if(!b)return;store.sym=b.dataset.sym;save();applySym();renderPick();render()};
-$('openSettings').onclick=()=>{renderPick();renderBgs();$('recState').textContent='';$('setOv').hidden=false};
+$('openSettings').onclick=()=>{renderPick();renderBgs();$('windInv').checked=!!store.windInv;$('recState').textContent='';$('setOv').hidden=false};
 
 /* photo flow */
 async function showPhotoSheet(){
@@ -492,7 +504,28 @@ $('rGal').onclick=e=>{const im=e.target.closest('img');if(im){$('viewImg').src=i
 /* sunday evening: report is ready */
 if(todayIdx===6&&now.getHours()>=17)$('openReport').classList.add('new');
 
-applySym();applyBg();save();loadVoice();render();
+
+/* wind from tilt (left-right only) */
+let lean=0,target=0,listening=false;
+function onMotion(e){
+  const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
+  const a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
+  let sx=a===90?g.y:(a===180?-g.x:((a===-90||a===270)?-g.y:g.x));
+  let v=-sx/9.81;if(store.windInv)v=-v;
+  target=Math.max(-1,Math.min(1,v*1.6));
+}
+function startWind(){if(listening)return;listening=true;window.addEventListener('devicemotion',onMotion);$('windBtn').hidden=true}
+function windUI(){
+  const garden=(THEMES[store.bg]||{}).scene==='garden';
+  const needs=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function';
+  if(garden&&!listening){if(needs)$('windBtn').hidden=false;else startWind()}
+  if(!garden)$('windBtn').hidden=true;
+}
+$('windBtn').onclick=()=>{DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')startWind()}).catch(()=>{})};
+$('windInv').onchange=e=>{store.windInv=e.target.checked;save()};
+(function tick(){const n=lean+(target-lean)*.08;if(Math.abs(n-lean)>.0005){lean=n;$('bg').style.setProperty('--lean',lean.toFixed(3))}requestAnimationFrame(tick)})();
+window.__wind=v=>{target=v};
+applySym();applyBg();windUI();save();loadVoice();render();
 }
 </script>
 </body>
