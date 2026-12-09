@@ -409,7 +409,7 @@ function nightTop(){
   return `<div class="moon"><svg viewBox="0 0 120 120"><defs><radialGradient id="mg"><stop offset=".6" stop-color="#FFF6C9" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6C9" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#mg)"/><circle cx="60" cy="60" r="38" fill="#FFF3C4"/><circle cx="48" cy="50" r="7" fill="#EADBA0"/><circle cx="70" cy="70" r="5" fill="#EADBA0"/><circle cx="72" cy="44" r="3.5" fill="#EADBA0"/></svg></div>
   <div class="shoot"><svg viewBox="0 0 200 10"><defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="200" height="3" y="3.5" rx="1.5" fill="url(#sh)"/><circle cx="3" cy="5" r="3.5" fill="#fff"/></svg></div>`;
 }
-const applyBg=()=>{let t=THEMES[store.bg]||THEMES.pembe;const night=!!store.night;
+const applyBg=()=>{if(!store.bg)store.bg='bahce';let t=THEMES[store.bg]||THEMES.bahce;const night=!!store.night;
   $('bg').style.background=night?'linear-gradient(#0E1338,#262C66 70%,#3A3F80)':t.layer;
   $('bg').innerHTML=(t.scene||night)?scene(t.scene||'sky',night):'';
   document.body.classList.toggle('scenic',!!(t.scene||night));document.body.classList.toggle('night',night);
