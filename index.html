@@ -48,6 +48,10 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 @keyframes fire{from{transform:scaleX(1)}to{transform:scaleX(.6)}}
 .hills{top:auto!important;bottom:0;width:100%;height:30vh}
 .hills svg{display:block;width:100%;height:100%}
+.bu{top:auto!important;transform-origin:50% 100%;transform:skewX(calc(var(--lean,0) * -22deg))}
+.bu svg{display:block;width:var(--w);height:auto;overflow:visible}
+.lf{will-change:transform}
+.lf svg{display:block;width:16px;height:16px}
 .fw,.tr{top:auto!important;transform-origin:50% 100%}
 .fw{transform:rotate(calc(var(--lean,0) * 32deg))}
 .fl{transform-origin:50% 100%;animation:sway ease-in-out infinite alternate}
@@ -55,14 +59,40 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .tr .cn{transform-box:fill-box;transform-origin:50% 100%;animation:sway2 4s ease-in-out infinite alternate;transform:translateX(calc(var(--lean,0) * 14px))}
 .tr svg{display:block;height:var(--h);width:auto;overflow:visible}
 @keyframes sway2{from{rotate:-1.5deg}to{rotate:1.5deg}}
-#windBtn[hidden]{display:none}
 .fl svg{display:block;overflow:visible}
-@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .sun{left:auto!important;right:28vw;top:1.5vh!important}
 .sun svg{width:clamp(56px,9vh,96px);height:auto}
 .scenic header{padding-top:clamp(80px,15vh,160px)}
 .scenic .sec{background:rgba(255,255,255,.4);border-color:rgba(255,255,255,.8)}
 @media(prefers-reduced-motion:reduce){#bg *{animation:none!important}}
+
+/* night */
+.shade{inset:0;width:100%;height:100%;background:rgba(10,14,48,.5)}
+.sky-night{inset:0;width:100%;height:100%}
+.sky-night svg{display:block;width:100%;height:100%}
+.tw{animation:tw ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.shoot{animation:shoot 14s linear infinite;animation-delay:4s;animation-fill-mode:backwards}
+.shoot svg{display:block;width:200px;height:auto}
+@keyframes shoot{0%{transform:translate(70vw,2vh) rotate(160deg);opacity:0}2%{opacity:1}7%{transform:translate(30vw,18vh) rotate(160deg);opacity:0}100%{transform:translate(30vw,18vh) rotate(160deg);opacity:0}}
+.moon{left:auto!important;right:24vw;top:2vh!important}
+.moon svg{width:clamp(70px,11vh,120px);height:auto;display:block}
+body.night{--paper:#262B52;--ink:#F6F3FC;--soft:#C9C4E6;--line:#4A5090;--sabah:#5A4424;--sabah-i:#FFC56B;--okul:#1F3D60;--okul-i:#8CC8FF;--aksam:#3B3270;--aksam-i:#CDB8FF}
+.night .task .ic,.night .task .cam{background:rgba(255,255,255,.14)}
+.night .task span.t{font-weight:700;color:#fff;letter-spacing:.01em}
+.night .task.done span.t{color:#C9C4E6}
+.night .day.on{background:#3A4180}
+.night .day small{color:#D9D5F0}
+.night.scenic .sec,.night .sec{background:rgba(22,26,64,.72);border-color:rgba(140,150,230,.45)}
+.night .card,.night .report{background:#1E2347}
+.night .ov{background:rgba(12,15,40,.92)}
+.night .btn{border-color:#C9C4E6}
+.night .pick button,.night .bgs button{background:#262B52}
+.night .pick button.on,.night .bgs button.on{border-color:#fff;box-shadow:0 3px 0 #fff;background:#343A70}
+.night table.grid td{border-top-color:#3A3F78}
+.night .jar .lbl,.night .sec h2{color:#fff}
+.task,.sec,.day,.jar,.tb,.card{transition:background-color .7s,color .7s,border-color .7s}
 h1,.date{color:var(--hd,var(--ink))}
 .date{opacity:.85}
 .bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -181,7 +211,6 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
   <div class="hr">
     <div class="date hand" id="date"></div>
     <button class="tb" id="openReport"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h14l4 4v20H7z"/><path d="M11 13h10M11 18h10M11 23h6"/></svg>Karne</button>
-    <button class="tb" id="windBtn" hidden><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16a4 4 0 1 0-4-4M4 18h22a4 4 0 1 1-4 4M4 24h9"/></svg>Rüzgâr</button>
     <button class="tb" id="openSettings" aria-label="Ayarlar"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="4"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8"/></svg></button>
   </div>
 </header>
@@ -215,6 +244,8 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
   <h4 class="hand">Mila, ne toplamak istersin?</h4>
   <div class="pick" id="pick"></div>
   <h4 class="hand">Arka plan</h4>
+  <p>iPad'i sallayınca gece olur, bir daha sallayınca gündüz.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn" id="nightBtn">Gece yap</button></div>
   <div class="bgs" id="bgs"></div>
   <p style="margin-top:8px"><label style="display:inline-flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="windInv" style="width:22px;height:22px"> Rüzgâr ters yöne esiyorsa işaretle</label></p>
   <h4 class="hand">Aferin sesi</h4>
@@ -328,12 +359,13 @@ const birdPath=`<path class="b" d="M0 0 Q7 -8 14 0 Q21 -8 28 0" fill="none" stro
 const planeSvg=`<svg viewBox="0 0 260 50"><defs><linearGradient id="trail" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient></defs><rect x="0" y="23" width="150" height="5" rx="2.5" fill="url(#trail)"/><g transform="translate(150 8)"><path d="M6 18 H86 Q104 18 104 25 Q104 32 86 32 H18 Z" fill="#fff" stroke="#9FB3C8" stroke-width="1.5"/><path d="M6 18 L0 4 H12 L24 18Z" fill="#E8435A"/><path d="M44 26 L64 44 H74 L62 26Z" fill="#C9D6E3"/><path d="M48 20 L60 8 H68 L62 20Z" fill="#C9D6E3"/>${[50,58,66,74,82].map(x=>`<circle cx="${x}" cy="23" r="2.2" fill="#7FA6CF"/>`).join('')}</g></svg>`;
 const rocketSvg=`<svg viewBox="0 0 110 40"><path class="fire" d="M22 20 L0 12 Q6 20 0 28Z" fill="#FFB020"/><path class="fire" d="M22 20 L8 15 Q12 20 8 25Z" fill="#FF6A3D"/><path d="M22 10 H78 Q100 12 108 20 Q100 28 78 30 H22Z" fill="#fff" stroke="#8A6874" stroke-width="1.5"/><path d="M28 10 L18 0 H34 L44 10Z M28 30 L18 40 H34 L44 30Z" fill="#E8435A"/><circle cx="76" cy="20" r="6" fill="#7FC4F2" stroke="#8A6874" stroke-width="1.5"/></svg>`;
 const flowerSvg=(c,h)=>`<svg width="34" height="${h}" viewBox="0 0 34 ${h}"><path d="M17 ${h} V18" stroke="#4E9E5E" stroke-width="2.5"/><path d="M17 ${h-14} q-12 -4 -14 -14 q10 2 14 12" fill="#6CBB7A"/>${[0,72,144,216,288].map(a=>`<circle cx="${(17+Math.cos(a*Math.PI/180)*7).toFixed(1)}" cy="${(13+Math.sin(a*Math.PI/180)*7).toFixed(1)}" r="6" fill="${c}"/>`).join('')}<circle cx="17" cy="13" r="4.5" fill="#F2A33A"/></svg>`;
-function scene(kind){
+function scene(kind,night){
   const r=(()=>{let s=11;return()=>(s=s*16807%2147483647)/2147483647})();
   let h='';
-  if(kind==='sky')h+=`<div class="sun"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#FFE27A"/></svg></div>`;
-  [[1,13,70],[8,9,95],[3,16,85],[42,20,110],[64,15,80]].forEach(([top,w,dur],i)=>{h+=`<div class="cl" style="top:${top}vh;--w:${w}vw;animation-duration:${dur}s;animation-delay:-${(i*dur/5+dur*.1).toFixed(0)}s;opacity:${kind==='garden'?.95:1}">${cloudSvg}</div>`});
-  h+=`<div class="birds" style="top:5vh;animation-delay:-6s"><div class="bb"><svg viewBox="-4 -14 124 70">${[[0,0],[34,14],[62,-6],[92,20]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><g style="animation-delay:-${i*.11}s" class="b">${birdPath.replace(' class="b"','')}</g></g>`).join('')}</svg></div></div>`;
+  if(night){h+=nightSky();}
+  if(kind==='sky'&&!night)h+=`<div class="sun"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#FFE27A"/></svg></div>`;
+  [[1,13,70],[8,9,95],[3,16,85],[42,20,110],[64,15,80]].forEach(([top,w,dur],i)=>{h+=`<div class="cl" style="top:${top}vh;--w:${w}vw;animation-duration:${dur}s;animation-delay:-${(i*dur/5+dur*.1).toFixed(0)}s;opacity:${night?.16:(kind==='garden'?.95:1)}">${cloudSvg}</div>`});
+  if(!night)h+=`<div class="birds" style="top:5vh;animation-delay:-6s"><div class="bb"><svg viewBox="-4 -14 124 70">${[[0,0],[34,14],[62,-6],[92,20]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><g style="animation-delay:-${i*.11}s" class="b">${birdPath.replace(' class="b"','')}</g></g>`).join('')}</svg></div></div>`;
   h+=`<div class="plane" style="top:1vh;animation-delay:-14s">${planeSvg}</div>`;
   h+=`<div class="rocket" style="top:2vh;animation-delay:12s">${rocketSvg}</div>`;
   if(kind==='garden'){
@@ -344,11 +376,45 @@ function scene(kind){
     const cols=['#F6A5C0','#FFD66B','#FFFFFF','#C8A6F2','#FF8FA3'];
     for(let i=0;i<24;i++){const x=(i/24*100+r()*3).toFixed(1),b=(r()*9+1).toFixed(1),hh=Math.round(44+r()*30),d=(2.2+r()*2).toFixed(1);
       h+=`<div class="fw" style="left:${x}vw;bottom:${b}vh"><div class="fl" style="animation-duration:${d}s;animation-delay:-${(r()*3).toFixed(1)}s">${flowerSvg(cols[i%5],hh)}</div></div>`}
+    const bushSvg=(c1,c2)=>`<svg viewBox="0 0 140 70"><path d="M8 70 Q0 46 22 40 Q20 18 46 20 Q56 2 78 14 Q100 4 108 26 Q134 26 132 50 Q140 62 132 70Z" fill="${c1}"/><path d="M30 70 Q26 52 44 48 Q48 32 66 36 Q82 26 92 42 Q112 44 110 70Z" fill="${c2}"/>${[[24,44],[52,26],[80,20],[106,34],[120,52],[40,58],[72,46],[96,56]].map(([x,y])=>`<path d="M${x} ${y} q4 -8 8 0 q-4 6 -8 0z" fill="${c2}"/>`).join('')}</svg>`;
+    [[12,1,11],[35,0,9],[53,2,8],[76,0,10],[95,1,8],[-2,0,9]].forEach(([x,b,w],i)=>{h+=`<div class="bu" style="left:${x}vw;bottom:${b}vh;--w:${w}vw">${bushSvg(i%2?'#5DAF6E':'#69BB79','#4E9E5E')}</div>`});
+    for(let i=0;i<12;i++)h+=`<div class="lf" data-y="${(55+r()*38).toFixed(1)}" data-x="${(r()*100).toFixed(1)}" data-s="${(.6+r()*.8).toFixed(2)}"><svg viewBox="0 0 16 16"><path d="M2 14 Q2 3 14 2 Q13 13 2 14Z" fill="${['#7CC68A','#A6D96A','#F2C14E'][i%3]}"/></svg></div>`;
+
   }
+  if(night)h+=`<div class="shade"></div>`+nightTop();
   return h;
 }
-const applyBg=()=>{const t=THEMES[store.bg]||THEMES.pembe;$('bg').style.background=t.layer;$('bg').innerHTML=t.scene?scene(t.scene):'';document.body.classList.toggle('scenic',!!t.scene);const r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--hd',t.hd);
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bg};
+
+/* night sky: many stars, galaxies, milky way, moon, shooting star */
+function nightSky(){
+  const r=(()=>{let s=29;return()=>(s=s*16807%2147483647)/2147483647})();
+  let st='';
+  for(let i=0;i<260;i++){const x=(r()*1600).toFixed(0),y=(r()*1000).toFixed(0),rr=(r()*1.4+.4).toFixed(1),tw=r()<.35;
+    st+=`<circle cx="${x}" cy="${y}" r="${rr}" fill="#fff"${tw?` class="tw" style="animation-duration:${(1.2+r()*2.5).toFixed(1)}s;animation-delay:-${(r()*3).toFixed(1)}s;transform-box:fill-box"`:` opacity="${(.4+r()*.6).toFixed(2)}"`}/>`}
+  const big=Array.from({length:14},()=>{const x=(r()*1600).toFixed(0),y=(r()*600).toFixed(0);return `<g transform="translate(${x} ${y})" class="tw" style="animation-duration:${(2+r()*2).toFixed(1)}s"><path d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6Z" fill="#FFF6D8"/></g>`}).join('');
+  const gal=(x,y,rx,ry,rot,c)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><ellipse rx="${rx}" ry="${ry}" fill="url(#gl${c})"/><ellipse rx="${rx*.35}" ry="${ry*.45}" fill="url(#gc)"/>${Array.from({length:26},(_,i)=>{const a=i*.55,d=8+i*rx/30;return `<circle cx="${(Math.cos(a)*d).toFixed(1)}" cy="${(Math.sin(a)*d*ry/rx).toFixed(1)}" r="${(1.6-i*.04).toFixed(2)}" fill="#fff" opacity=".8"/>`}).join('')}</g>`;
+  return `<div class="sky-night"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs>
+   <radialGradient id="gl1"><stop offset="0" stop-color="#C9A8FF" stop-opacity=".75"/><stop offset=".5" stop-color="#7B5CD6" stop-opacity=".3"/><stop offset="1" stop-color="#3B2F8A" stop-opacity="0"/></radialGradient>
+   <radialGradient id="gl2"><stop offset="0" stop-color="#FFB6D9" stop-opacity=".7"/><stop offset=".5" stop-color="#D16BA8" stop-opacity=".28"/><stop offset="1" stop-color="#6A2E7A" stop-opacity="0"/></radialGradient>
+   <radialGradient id="gl3"><stop offset="0" stop-color="#9FE4FF" stop-opacity=".7"/><stop offset=".5" stop-color="#4F9BD9" stop-opacity=".25"/><stop offset="1" stop-color="#22407A" stop-opacity="0"/></radialGradient>
+   <radialGradient id="gc"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   <linearGradient id="mw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#B7B9FF" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+   <path d="M-100 620 Q500 380 900 300 T1700 40 L1700 200 Q1200 380 800 460 T-100 800Z" fill="url(#mw)"/>
+   ${gal(300,160,150,55,-20,1)}${gal(1180,330,120,46,25,2)}${gal(760,90,80,30,-8,3)}
+   ${st}${big}</svg></div>`;
+}
+function nightTop(){
+  return `<div class="moon"><svg viewBox="0 0 120 120"><defs><radialGradient id="mg"><stop offset=".6" stop-color="#FFF6C9" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6C9" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#mg)"/><circle cx="60" cy="60" r="38" fill="#FFF3C4"/><circle cx="48" cy="50" r="7" fill="#EADBA0"/><circle cx="70" cy="70" r="5" fill="#EADBA0"/><circle cx="72" cy="44" r="3.5" fill="#EADBA0"/></svg></div>
+  <div class="shoot"><svg viewBox="0 0 200 10"><defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="200" height="3" y="3.5" rx="1.5" fill="url(#sh)"/><circle cx="3" cy="5" r="3.5" fill="#fff"/></svg></div>`;
+}
+const applyBg=()=>{let t=THEMES[store.bg]||THEMES.pembe;const night=!!store.night;
+  $('bg').style.background=night?'linear-gradient(#0E1338,#262C66 70%,#3A3F80)':t.layer;
+  $('bg').innerHTML=(t.scene||night)?scene(t.scene||'sky',night):'';
+  document.body.classList.toggle('scenic',!!(t.scene||night));document.body.classList.toggle('night',night);
+  const r=document.documentElement.style;r.setProperty('--bg',night?'#1A1F4A':t.bg);r.setProperty('--hd',night?'#FFFFFF':t.hd);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=night?'#0E1338':t.bg;
+  const nb=$('nightBtn');if(nb)nb.textContent=night?'Gündüz yap':'Gece yap'};
+function toggleNight(){store.night=!store.night;save();applyBg()}
 function renderBgs(){$('bgs').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-bg="${k}" class="${(store.bg||'pembe')===k?'on':''}"><i style='background:${(t.sw||t.layer).replace(/'/g,"%27")}'></i>${t.name}</button>`).join('')}
 $('bgs').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;store.bg=b.dataset.bg;save();applyBg();renderBgs();windUI()};
 const applySym=()=>document.documentElement.style.setProperty('--sym',S().color);
@@ -505,25 +571,49 @@ $('rGal').onclick=e=>{const im=e.target.closest('img');if(im){$('viewImg').src=i
 if(todayIdx===6&&now.getHours()>=17)$('openReport').classList.add('new');
 
 
-/* wind from tilt (left-right only) */
-let lean=0,target=0,listening=false;
+/* wind: always a light breeze; tilting left/right makes it blow that way, harder and faster */
+let leaves=null,tilt=0,target=0,listening=false,phase=0,last=performance.now();
+let peaks=[],lastToggle=0,pg=null;
 function onMotion(e){
   const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
+  const ac=e.acceleration;let m;
+  if(ac&&ac.x!=null)m=Math.hypot(ac.x,ac.y,ac.z);else m=pg?Math.hypot(g.x-pg.x,g.y-pg.y,g.z-pg.z):0;
+  pg={x:g.x,y:g.y,z:g.z};
+  const tnow=performance.now();
+  if(m>13){peaks=peaks.filter(p=>tnow-p<1000);if(!peaks.length||tnow-peaks[peaks.length-1]>80)peaks.push(tnow);
+    if(peaks.length>=3&&tnow-lastToggle>1800){lastToggle=tnow;peaks=[];toggleNight();return}}
+  if(tnow-lastToggle<1200)return;
   const a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
-  let sx=a===90?g.y:(a===180?-g.x:((a===-90||a===270)?-g.y:g.x));
+  const sx=a===90?g.y:(a===180?-g.x:((a===-90||a===270)?-g.y:g.x));
   let v=-sx/9.81;if(store.windInv)v=-v;
+  if(Math.abs(v)<.04)v=0;
   target=Math.max(-1,Math.min(1,v*1.6));
 }
-function startWind(){if(listening)return;listening=true;window.addEventListener('devicemotion',onMotion);$('windBtn').hidden=true}
-function windUI(){
-  const garden=(THEMES[store.bg]||{}).scene==='garden';
-  const needs=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function';
-  if(garden&&!listening){if(needs)$('windBtn').hidden=false;else startWind()}
-  if(!garden)$('windBtn').hidden=true;
-}
-$('windBtn').onclick=()=>{DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')startWind()}).catch(()=>{})};
+function startWind(){if(listening)return;listening=true;window.addEventListener('devicemotion',onMotion)}
+const needsPerm=typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function';
+startWind();
+if(needsPerm)document.addEventListener('click',function ask(){document.removeEventListener('click',ask,true);
+  DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')startWind()}).catch(()=>{})},true);
+function windUI(){}
+$('nightBtn').onclick=toggleNight;
 $('windInv').onchange=e=>{store.windInv=e.target.checked;save()};
-(function tick(){const n=lean+(target-lean)*.08;if(Math.abs(n-lean)>.0005){lean=n;$('bg').style.setProperty('--lean',lean.toFixed(3))}requestAnimationFrame(tick)})();
+(function tick(now){
+  const dt=Math.min(.05,((now||0)-last)/1000);last=now||0;
+  tilt+=(target-tilt)*.06;
+  const s=Math.abs(tilt);
+  phase+=dt*(1.1+7*s);
+  const gust=(.05+.32*s)*(Math.sin(phase)*.7+Math.sin(phase*2.3+1)*.3);
+  const lean=tilt*.9+gust;
+  $('bg').style.setProperty('--lean',lean.toFixed(3));
+  if(!leaves||!leaves[0]||!leaves[0].isConnected)leaves=[...document.querySelectorAll('#bg .lf')].map(el=>({el,x:+el.dataset.x,y:+el.dataset.y,s:+el.dataset.s,a:Math.random()*6}));
+  const W=window.innerWidth/100,H=window.innerHeight/100,spd=(4+70*s);const dir=Math.abs(tilt)>.05?Math.sign(tilt):1;
+  for(const L of leaves){L.x+=dir*spd*L.s*dt;L.a+=dt*(2+8*s);
+    if(L.x>106)L.x=-6;if(L.x<-6)L.x=106;
+    const yy=L.y+Math.sin(L.a)*(1.5+3*s);
+    L.el.style.transform=`translate(${(L.x*W).toFixed(1)}px,${(yy*H).toFixed(1)}px) rotate(${(L.a*60).toFixed(0)}deg)`;
+    L.el.style.opacity=(.35+.65*Math.min(1,s*2+.2)).toFixed(2)}
+  requestAnimationFrame(tick);
+})();
 window.__wind=v=>{target=v};
 applySym();applyBg();windUI();save();loadVoice();render();
 }
