@@ -25,6 +25,13 @@ padding:max(16px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-righ
 button{font:inherit;color:inherit;cursor:pointer}
 .hand{font-family:"Patrick Hand","Comic Sans MS",cursive;font-weight:400}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+#bg{position:fixed;inset:0;z-index:-1;background:var(--bg)}
+h1,.date{color:var(--hd,var(--ink))}
+.date{opacity:.85}
+.bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bgs button{border:2px solid var(--line);border-radius:18px;padding:6px;background:#fff;font-family:"Patrick Hand",cursive;font-size:19px;display:grid;gap:4px}
+.bgs button i{display:block;height:64px;border-radius:12px}
+.bgs button.on{border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
 h1{margin:0;font-size:clamp(38px,6vw,56px);line-height:1}
 .hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .date{font-size:22px;color:var(--soft);margin-right:6px}
@@ -131,6 +138,7 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
 </style>
 </head>
 <body>
+<div id="bg"></div>
 <header>
   <h1 class="hand">Mila'nın Günü</h1>
   <div class="hr">
@@ -168,6 +176,8 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
   <h3 class="hand">Ayarlar</h3>
   <h4 class="hand">Mila, ne toplamak istersin?</h4>
   <div class="pick" id="pick"></div>
+  <h4 class="hand">Arka plan</h4>
+  <div class="bgs" id="bgs"></div>
   <h4 class="hand">Aferin sesi</h4>
   <p>Mila bir günün hepsini bitirince bu ses çalar. Kısa bir "Aferin Mila!" kaydedin.</p>
   <div class="row">
@@ -257,6 +267,25 @@ const countIn=(wk,d)=>SECS.reduce((n,s,si)=>n+s.tasks.filter((_,ti)=>wk[tk(d,si,
 /* symbol */
 const S=()=>SYMS[store.sym]||SYMS.heart;
 const symSvg=(cls='h',sym=S())=>`<svg class="${cls}" viewBox="${sym.vb}">${sym.svg}</svg>`;
+
+/* backgrounds */
+const svgUrl=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`;
+const rnd=(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})();
+const cloud=(x,y,k)=>`<g fill="#fff" opacity=".95" transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="60" ry="26"/><ellipse cx="-38" cy="8" rx="38" ry="20"/><ellipse cx="40" cy="8" rx="42" ry="20"/><ellipse cx="6" cy="-18" rx="36" ry="26"/></g>`;
+const stars=Array.from({length:90},()=>`<circle cx="${(rnd()*1200).toFixed(0)}" cy="${(rnd()*800).toFixed(0)}" r="${(rnd()*1.8+.6).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.4).toFixed(2)}"/>`).join('');
+const flowers=Array.from({length:26},(_,i)=>{const x=(i*47+rnd()*30)%1200,y=700+rnd()*90,c=['#F6A5C0','#FFD66B','#FFFFFF','#C8A6F2'][i%4];return `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*6).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*6).toFixed(1)}" r="5" fill="${c}"/>`).join('')}<circle r="3.5" fill="#F2A33A"/></g>`}).join('');
+const THEMES={
+ pembe:{name:'Pembe',bg:'#FFE3E8',hd:'#3B2430',layer:'#FFE3E8'},
+ gokyuzu:{name:'Gökyüzü',bg:'#D6EEFF',hd:'#1F3D5C',layer:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9DBFF"/><stop offset="1" stop-color="#EAF6FF"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="1080" cy="110" r="58" fill="#FFE27A"/>${cloud(160,140,1.1)}${cloud(520,90,.8)}${cloud(860,260,1.2)}${cloud(300,470,.9)}${cloud(1020,560,1)}${cloud(620,690,.8)}</svg>`)+' center/cover'},
+ bahce:{name:'Bahçe',bg:'#E6F6EA',hd:'#24452E',layer:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDF3FF"/><stop offset=".6" stop-color="#EEF9EF"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/>${cloud(200,120,.8)}${cloud(900,90,.7)}<path d="M0 640 Q300 540 620 620 T1200 590 V800 H0z" fill="#B9E4C2"/><path d="M0 700 Q260 640 540 700 T1200 680 V800 H0z" fill="#8FD3A2"/>${flowers}</svg>`)+' center bottom/cover'},
+ gece:{name:'Gece',bg:'#232B5C',hd:'#FFFFFF',layer:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2250"/><stop offset="1" stop-color="#3D3F86"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/>${stars}<circle cx="1050" cy="120" r="56" fill="#FFF1B8"/><circle cx="1072" cy="104" r="50" fill="#1D2554"/></svg>`)+' center/cover'},
+ puantiye:{name:'Puantiye',bg:'#FFF4E8',hd:'#3B2430',layer:'radial-gradient(#F6C2CD 22%,transparent 23%) 0 0/34px 34px,radial-gradient(#FFD9A8 22%,transparent 23%) 17px 17px/34px 34px,#FFF4E8'},
+ gokkusagi:{name:'Gökkuşağı',bg:'#FFF8F0',hd:'#3B2430',layer:svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice"><rect width="1200" height="800" fill="#FFF8F0"/>${['#F7A1A8','#FFC98B','#FFE88A','#B7E4A8','#A8D4F5','#C9B4F0'].map((c,i)=>`<path d="M${120+i*34} 800 A${480-i*34} ${480-i*34} 0 0 1 ${1080-i*34} 800" fill="none" stroke="${c}" stroke-width="34"/>`).join('')}${cloud(150,770,1.3)}${cloud(1050,770,1.3)}</svg>`)+' center bottom/cover'}
+};
+const applyBg=()=>{const t=THEMES[store.bg]||THEMES.pembe;$('bg').style.background=t.layer;const r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--hd',t.hd);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.bg};
+function renderBgs(){$('bgs').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-bg="${k}" class="${(store.bg||'pembe')===k?'on':''}"><i style='background:${t.layer.replace(/'/g,"%27")}'></i>${t.name}</button>`).join('')}
+$('bgs').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;store.bg=b.dataset.bg;save();applyBg();renderBgs()};
 const applySym=()=>document.documentElement.style.setProperty('--sym',S().color);
 
 /* photos */
@@ -334,7 +363,7 @@ function renderPick(){
   $('pick').innerHTML=Object.entries(SYMS).map(([k,s])=>`<button data-sym="${k}" class="${store.sym===k?'on':''}"><svg viewBox="${s.vb}" style="color:${s.color}">${s.svg.replace('<path','<path fill="'+s.color+'" stroke="'+s.color+'"').replace('<circle','<circle')}</svg>${s.name}</button>`).join('');
 }
 $('pick').onclick=e=>{const b=e.target.closest('[data-sym]');if(!b)return;store.sym=b.dataset.sym;save();applySym();renderPick();render()};
-$('openSettings').onclick=()=>{renderPick();$('recState').textContent='';$('setOv').hidden=false};
+$('openSettings').onclick=()=>{renderPick();renderBgs();$('recState').textContent='';$('setOv').hidden=false};
 
 /* photo flow */
 async function showPhotoSheet(){
@@ -410,7 +439,7 @@ $('rGal').onclick=e=>{const im=e.target.closest('img');if(im){$('viewImg').src=i
 /* sunday evening: report is ready */
 if(todayIdx===6&&now.getHours()>=17)$('openReport').classList.add('new');
 
-applySym();save();loadVoice();render();
+applySym();applyBg();save();loadVoice();render();
 }
 </script>
 </body>
