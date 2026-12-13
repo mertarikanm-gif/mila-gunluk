@@ -665,7 +665,7 @@ try{
   if(typeof firebase!=='undefined'&&window.IZO_FIREBASE){
     if(!firebase.apps.length)firebase.initializeApp(window.IZO_FIREBASE);
     firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
-    if(window.MKChat)MKChat.init({me:'mila',lang:'en',theme:'kid',night:!!store.night,onUnread:chatBadge});
+    if(window.MKChat)MKChat.init({me:'mila',lang:'en',theme:'kid',ruKeyboard:true,night:!!store.night,onUnread:chatBadge});
     firebase.auth().onAuthStateChanged(()=>chatAcctUI());
   }
 }catch(e){console.warn('chat',e)}
