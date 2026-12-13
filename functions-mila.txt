@@ -1,0 +1,10 @@
+
+/* Mila -> Katya sohbet bildirimi (13.12.2026) */
+exports.milaMesaji = onDocumentCreated({ document: 'aile/mila-katya/mesajlar/{id}', region: BOLGE }, async (ev) => {
+  const m = ev.data && ev.data.data();
+  if (!m || m.from !== 'mila') return;
+  const S = await katyaDurum(); const ru = !(S && S.lang === 'en');
+  const tur = { voice: ru ? 'Голосовое сообщение' : 'Voice message', photo: ru ? 'Фото' : 'Photo', draw: ru ? 'Рисунок' : 'Drawing', sticker: ru ? 'Стикер' : 'Sticker' };
+  const govde = m.type === 'text' ? String(m.text || '').slice(0, 160) : (tur[m.type] || '');
+  await gonder(KATYA, { baslik: ru ? 'Мила' : 'Mila', govde, url: './?chat=mila', tag: 'mila-chat' });
+});
