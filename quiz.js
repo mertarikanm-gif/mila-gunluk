@@ -798,9 +798,10 @@ function toggleScratch(){if(SC){stopScratch();return}
 function stopScratch(){if(!SC)return;SC.cv.remove();SC.bar.remove();SC=null;const t=Q.root&&Q.root.querySelector('[data-a="scratch"]');if(t)t.classList.remove('on')}
 
 /* ---------- public ---------- */
-function open(){if(!Q.root)build();Q.root.hidden=false;document.body.classList.add('qz-on');LS.set('mila-quiz-open',Date.now());const a=SS().active;if(a&&resume(a))return;home()}
-function daily(cb){if(!Q.root)build();Q.root.hidden=false;document.body.classList.add('qz-on');LS.set('mila-quiz-open',Date.now());startDaily(cb)}
-function close(){stopScratch();stopYaris();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(rec)try{rec.stop()}catch(e){}if(Q.root)Q.root.hidden=true;document.body.classList.remove('qz-on');LS.set('mila-quiz-open',0)}
+function qzEvt(d){try{window.dispatchEvent(new CustomEvent('mila-quiz',{detail:d}))}catch(e){}}
+function open(){if(!Q.root)build();Q.root.hidden=false;document.body.classList.add('qz-on');qzEvt('open');LS.set('mila-quiz-open',Date.now());const a=SS().active;if(a&&resume(a))return;home()}
+function daily(cb){if(!Q.root)build();Q.root.hidden=false;document.body.classList.add('qz-on');qzEvt('open');LS.set('mila-quiz-open',Date.now());startDaily(cb)}
+function close(){stopScratch();stopYaris();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(rec)try{rec.stop()}catch(e){}if(Q.root)Q.root.hidden=true;document.body.classList.remove('qz-on');qzEvt('close');LS.set('mila-quiz-open',0)}
 setTimeout(()=>{const t=LS.get('mila-quiz-open',0);if(t&&Date.now()-t<6*3600e3&&SS().active)open()},400);
 window.MilaQuiz={open,close,daily,_gen:TOPICS,_parse:parseTR,_classify:classify,_tpl:TPL};
 })();

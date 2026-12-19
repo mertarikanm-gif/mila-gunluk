@@ -212,6 +212,7 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
  .x,.nav,.noprint{display:none!important}
  .gal{grid-template-columns:repeat(4,1fr)}
 }
+body.app-paused header,body.app-paused .week,body.app-paused .cols,body.app-paused .jar,body.app-paused #bg{display:none!important}
 </style>
 </head>
 <body>
@@ -292,11 +293,11 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
 <script src="firebase-config.js"></script>
 <script>
 /* otomatik güncelleme: yeni sürüm yayınlanınca sayfayı önbelleği atlayarak yeniler */
-(function(){const APPV='20261219f';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APPV){const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);location.replace(u.toString())}}).catch(()=>{})}
+(function(){const APPV='20261219g';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APPV){const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);location.replace(u.toString())}}).catch(()=>{})}
 chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
 </script>
-<script src="quiz.js?v=20261219f"></script>
-<script src="mkchat.js?v=20261219f"></script>
+<script src="quiz.js?v=20261219g"></script>
+<script src="mkchat.js?v=20261219g"></script>
 <audio id="voice" preload="auto" playsinline></audio>
 
 <script>
@@ -645,8 +646,10 @@ if(needsPerm)document.addEventListener('click',function ask(){document.removeEve
 function windUI(){}
 $('nightBtn').onclick=toggleNight;
 $('windInv').onchange=e=>{store.windInv=e.target.checked;save()};
-(function tick(now){
-  requestAnimationFrame(tick);
+let appPaused=false,rafId=0;
+function tick(now){
+  if(appPaused){rafId=0;return}
+  rafId=requestAnimationFrame(tick);
   now=now||0;if(now-last<33)return;
   const dt=Math.min(.08,(now-last)/1000);last=now;
   if(store.bg!=='bahce'||document.body.classList.contains('qz-on')||document.hidden||window.innerHeight>window.innerWidth)return;
@@ -656,7 +659,17 @@ $('windInv').onchange=e=>{store.windInv=e.target.checked;save()};
   const gust=(.05+.32*s)*(Math.sin(phase)*.7+Math.sin(phase*2.3+1)*.3);
   const lean=(tilt*.9+gust).toFixed(3);
   if(lean!==tick.v){tick.v=lean;$('bg').style.setProperty('--lean',lean)}
-})();
+}
+rafId=requestAnimationFrame(tick);
+/* quiz açıkken her şeyi durdur */
+function pauseApp(){if(appPaused)return;appPaused=true;if(rafId)cancelAnimationFrame(rafId);rafId=0;
+  window.removeEventListener('devicemotion',onMotion);listening=false;
+  $('bg').innerHTML='';$('bg').style.background='none';document.body.classList.add('app-paused');
+  if(window.MKChat&&MKChat.pause)MKChat.pause()}
+function resumeApp(){if(!appPaused)return;appPaused=false;document.body.classList.remove('app-paused');
+  applyBg();startWind();if(!rafId)rafId=requestAnimationFrame(tick);
+  if(window.MKChat&&MKChat.resume)MKChat.resume();render()}
+window.addEventListener('mila-quiz',e=>{if(e.detail==='open')pauseApp();else resumeApp()});
 window.__wind=v=>{target=v};
 
 /* chat with Mama (Firebase) */
