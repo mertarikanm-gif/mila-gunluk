@@ -340,7 +340,7 @@ const CSS=`
 .qz .qz-next{display:block;margin:16px auto 0;background:#3B2430;color:#fff!important;border-radius:20px;padding:14px 42px;font:700 26px Grandstander,sans-serif!important}
 .qz-sol{text-align:center;font-size:20px;margin-top:10px;color:#8A6874}
 .qz-sol b{color:#3B2430;font-size:26px}
-.qz-scratch{position:absolute;inset:0;z-index:5;border-radius:25px;touch-action:none}
+.qz-scratch{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;border-radius:25px;touch-action:none}
 .qz-scr-bar{position:absolute;top:16px;right:136px;z-index:7;display:flex;gap:8px}
 .qz-scr-bar button{background:#3B2430;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px}
 .qz-scr-bar .c{width:40px;height:40px;padding:0;border-radius:50%;border:3px solid #fff}
@@ -718,8 +718,8 @@ function setupClock(){const box=$('#qzClock');let drag=null;
 
 /* ---------- elle yazma (rakam tanıma, $P) ---------- */
 const WR={strokes:[],cur:null,cv:null,x:null};
-function setupWrite(){const cv=$('#qzWc');if(!cv)return;const r=cv.getBoundingClientRect();const k=Math.min(2,window.devicePixelRatio||1);cv.width=r.width*k;cv.height=r.height*k;const x=cv.getContext('2d');x.scale(k,k);x.lineCap='round';x.lineJoin='round';x.lineWidth=9;x.strokeStyle='#3B2430';WR.cv=cv;WR.x=x;WR.strokes=[];
-  const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+function setupWrite(){const cv=$('#qzWc');if(!cv)return;const r=cv.getBoundingClientRect();const k=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);const x=cv.getContext('2d');x.lineCap='round';x.lineJoin='round';x.lineWidth=9*k;x.strokeStyle='#3B2430';WR.cv=cv;WR.x=x;WR.strokes=[];
+  const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
   cv.addEventListener('pointerdown',e=>{if(Q.locked)return;cv.setPointerCapture(e.pointerId);const p=pos(e);WR.cur=[p];x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]);x.stroke();clearTimeout(WR.t)});
   cv.addEventListener('pointermove',e=>{if(!WR.cur)return;const p=pos(e);WR.cur.push(p);x.lineTo(p[0],p[1]);x.stroke()});
   const up=()=>{if(!WR.cur)return;WR.strokes.push(WR.cur);WR.cur=null;clearTimeout(WR.t);WR.t=setTimeout(recog,350)};
@@ -770,11 +770,12 @@ function setupMatch(){const m=$('#qzMatch');let drag=null;
 /* ---------- scratch pad ---------- */
 let SC=null;
 function toggleScratch(){if(SC){stopScratch();return}
-  const card=$('#qzCard');if(!card)return;const cv=document.createElement('canvas');cv.className='qz-scratch';const r=card.getBoundingClientRect();const k=Math.min(2,window.devicePixelRatio||1);cv.width=r.width*k;cv.height=r.height*k;card.appendChild(cv);
-  const x=cv.getContext('2d');x.scale(k,k);x.lineCap='round';x.lineJoin='round';x.lineWidth=5;x.strokeStyle='#3D8BC8';
+  const card=$('#qzCard');if(!card)return;const cv=document.createElement('canvas');cv.className='qz-scratch';card.appendChild(cv);
+  const r=cv.getBoundingClientRect();const k=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);
+  const x=cv.getContext('2d');x.lineCap='round';x.lineJoin='round';x.lineWidth=5*k;x.strokeStyle='#3D8BC8';
   const bar=document.createElement('div');bar.className='qz-scr-bar';bar.innerHTML=['#3D8BC8','#E8435A','#3B2430'].map(c=>`<button class="c" data-sc="${c}" style="background:${c}"></button>`).join('')+'<button data-sc="clear">Sil</button><button data-sc="done">Bitti</button>';card.appendChild(bar);
   bar.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;e.stopPropagation();const v=b.dataset.sc;if(v==='clear')x.clearRect(0,0,cv.width,cv.height);else if(v==='done')stopScratch();else x.strokeStyle=v});
-  let down=false;const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  let down=false;const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
   cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);const p=pos(e);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]);x.stroke()});
   cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);x.lineTo(p[0],p[1]);x.stroke()});
   ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{down=false}));
