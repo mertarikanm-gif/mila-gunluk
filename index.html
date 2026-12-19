@@ -292,11 +292,11 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
 <script src="firebase-config.js"></script>
 <script>
 /* otomatik güncelleme: yeni sürüm yayınlanınca sayfayı önbelleği atlayarak yeniler */
-(function(){const APPV='20261219d';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APPV){const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);location.replace(u.toString())}}).catch(()=>{})}
+(function(){const APPV='20261219f';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APPV){const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);location.replace(u.toString())}}).catch(()=>{})}
 chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
 </script>
-<script src="quiz.js?v=20261219d"></script>
-<script src="mkchat.js?v=20261219d"></script>
+<script src="quiz.js?v=20261219f"></script>
+<script src="mkchat.js?v=20261219f"></script>
 <audio id="voice" preload="auto" playsinline></audio>
 
 <script>
@@ -569,6 +569,7 @@ $('cols').onclick=e=>{
   renderWeek();renderTotal();
   if(on&&countIn(W,sel)===PER_DAY){checkParty()}else if(on&&b.dataset.photo){setTimeout(()=>{if($('party').hidden)showPhotoSheet()},650)}
 };
+if(window.MilaQuiz)MilaQuiz.onDaily=()=>{let si=-1,ti=-1;SECS.forEach((s,a)=>s.tasks.forEach((t,b)=>{if(t[3]){si=a;ti=b}}));if(si<0)return;W[tk(todayIdx,si,ti)]=1;save();render().then(()=>{if(sel===todayIdx)checkParty()})};
 function checkParty(){if(countIn(W,sel)!==PER_DAY)return;
     if(hasVoice){voiceEl.currentTime=0;voiceEl.play().catch(()=>{})}
     $('partySym').innerHTML=symSvg('big');
@@ -648,7 +649,7 @@ $('windInv').onchange=e=>{store.windInv=e.target.checked;save()};
   requestAnimationFrame(tick);
   now=now||0;if(now-last<33)return;
   const dt=Math.min(.08,(now-last)/1000);last=now;
-  if(store.bg!=='bahce'||document.hidden||window.innerHeight>window.innerWidth)return;
+  if(store.bg!=='bahce'||document.body.classList.contains('qz-on')||document.hidden||window.innerHeight>window.innerWidth)return;
   tilt+=(target-tilt)*.11;
   const s=Math.abs(tilt);
   phase+=dt*(1.1+7*s);

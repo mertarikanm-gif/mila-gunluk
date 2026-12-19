@@ -243,6 +243,8 @@ const DAILY=[gToplamaL,gCikarmaL,gProblem,gBasamak,gSaatOku,gParaSay,gRitmik,gGe
 const CSS=`
 .qz{position:fixed;inset:0;z-index:190;background:#FFF6E9;color:#3B2430;font-family:Andika,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none}
 .qz[hidden],.qz [hidden]{display:none!important}
+body.qz-on #bg,body.qz-on .fly{display:none!important}
+body.qz-on #bg *{animation-play-state:paused!important}
 .qz *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .qz button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 .qz-topics .main svg{width:56px;height:56px;flex:none}
@@ -371,6 +373,7 @@ const CSS=`
 .qz-seg button{padding:8px 14px;border-radius:12px;font-weight:700;font-size:15px}.qz-seg button.on{background:#3B2430;color:#fff}
 .qz-topics{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .qz-topics button{position:relative}
+.qz-topics .dv{display:inline-block;margin-top:6px;text-decoration:none;font-size:13px;font-weight:700;color:#fff;background:#4E9E5E;border-radius:10px;padding:2px 8px}
 .qz-topics .lv{position:absolute;top:12px;right:14px;font-style:normal;font-size:12px;letter-spacing:2px;color:#A86812}
 .qz-topics em{display:flex;gap:2px;margin-top:6px;min-height:0}.qz-topics em svg{width:20px;height:26px}
 .qz-mc.txt button{font:700 22px Andika,sans-serif;padding:18px 8px}
@@ -472,6 +475,14 @@ const medalsOf=t=>{const s=(LS.get('mila-quiz-stats',{})[t]||{}).stars||0;return
 /* ---------- state ---------- */
 const Q={root:null,list:[],i:0,stars:0,res:[],topic:'karisik',tries:0,locked:false,mode:'topic',cb:null,mama:[]};
 const $=s=>Q.root.querySelector(s);
+/* kaldığı yerden devam */
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const sessKey=()=>Q.mode==='daily'?'gunluk':Q.mode==='topic'?Q.topic:Q.mode;
+const SS=()=>LS.get('mila-quiz-sess',{active:null,s:{}});
+function saveSess(){if(!Q.list.length||Q.mode==='yaris')return;const S=SS();const k=sessKey();S.s[k]={list:Q.list,res:Q.res,stars:Q.stars,mode:Q.mode,topic:Q.topic,date:todayStr()};S.active=k;LS.set('mila-quiz-sess',S)}
+function dropSess(k){const S=SS();delete S.s[k];if(S.active===k)S.active=null;LS.set('mila-quiz-sess',S)}
+function getSess(k){const s=SS().s[k];if(!s||!s.list||s.res.length>=s.list.length)return null;if(k==='gunluk'&&s.date!==todayStr())return null;return s}
+function resume(k){const s=getSess(k);if(!s)return false;Q.list=s.list;Q.res=s.res;Q.stars=s.stars;Q.mode=s.mode;Q.topic=s.topic;Q.i=s.res.length;Q.newBadge=null;LV=lvOf(Q.mode==='topic'?Q.topic:'karisik');show();return true}
 
 function build(){
   if(!document.getElementById('qz-css')){const s=document.createElement('style');s.id='qz-css';s.textContent=CSS;document.head.appendChild(s)}
@@ -490,23 +501,23 @@ function home(){
    <div class="qz-subj"><button class="m on"><b>Matematik</b><span>14 konu</span></button>
     <button class="t soon" data-a="soon"><b>Türkçe</b><i>Yakında</i></button><button class="e soon" data-a="soon"><b>İngilizce</b><i>Yakında</i></button></div>
    <div class="qz-special">
-    <button class="main" data-topic="karisik">${STAR}<div><b>Karışık Quiz</b><span>Her konudan 12 soru</span></div></button>
+    <button class="main" data-topic="karisik">${STAR}<div><b>Karışık Quiz</b><span>${(()=>{const g=getSess('karisik');return g?`Kaldığın yer: ${g.res.length+1}. soru`:'Her konudan 12 soru'})()}</span></div></button>
     <button class="sp y" data-a="yaris"><b>1 Dakika Yarışı</b><span>Rekorun: ${best}</span></button>
-    <button class="sp h" data-a="hata" ${hata.length?'':'disabled'}><b>Hata Defterim</b><span>${hata.length?hata.length+' soru':'Boş, harika!'}</span></button>
-    <button class="sp k" data-a="mama" id="qzMamaT" ${Q.mama.length?'':'disabled'}><b>Mama'nın Soruları</b><span>${Q.mama.length?Q.mama.length+' yeni soru':'Yeni soru yok'}</span></button>
+    <button class="sp h" data-a="hata" ${hata.length||getSess('hata')?'':'disabled'}><b>Hata Defterim</b><span>${getSess('hata')?'Devam ediyor':hata.length?hata.length+' soru':'Boş, harika!'}</span></button>
+    <button class="sp k" data-a="mama" id="qzMamaT" ${Q.mama.length||getSess('mama')?'':'disabled'}><b>Mama'nın Soruları</b><span>${Q.mama.length?Q.mama.length+' yeni soru':'Yeni soru yok'}</span></button>
     <button class="sp r" data-a="rozet"><b>Rozetlerim</b><span>${Object.keys(TOPICS).reduce((n,t)=>n+medalsOf(t),0)} rozet</span></button>
    </div>
    <div class="qz-lvrow"><p class="qz-h3">Konular</p><div class="qz-seg">${[['oto','Otomatik'],['kolay','Kolay'],['orta','Orta'],['zor','Zor']].map(([k,n])=>`<button data-lv="${k}" class="${mode===k?'on':''}">${n}</button>`).join('')}</div></div>
-   <div class="qz-topics">${Object.entries(TOPICS).filter(([k])=>k!=='karisik').map(([k,t])=>`<button data-topic="${k}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span>${lvStars(k)}<em>${[0,1,2].map(i=>i<medalsOf(k)?medal(i,1):'').join('')}</em></button>`).join('')}</div>
+   <div class="qz-topics">${Object.entries(TOPICS).filter(([k])=>k!=='karisik').map(([k,t])=>`<button data-topic="${k}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span>${lvStars(k)}${(()=>{const g=getSess(k);return g?`<u class="dv">Devam: ${g.res.length+1}/${g.list.length}</u>`:''})()}<em>${[0,1,2].map(i=>i<medalsOf(k)?medal(i,1):'').join('')}</em></button>`).join('')}</div>
    ${h.length?`<div class="qz-hist"><p class="qz-h3" style="font-size:18px">Son quizlerin</p>${h.map(x=>`<div>${esc(x.date)} · ${esc(x.topic)} · ${x.stars} / ${x.max} yıldız</div>`).join('')}</div>`:''}
   </div>`;
-  if(!Q.mamaLoading){Q.mamaLoading=true;loadMama().then(()=>{Q.mamaLoading=false;const b=Q.root.querySelector('#qzMamaT');if(b){b.disabled=!Q.mama.length;b.querySelector('span').textContent=Q.mama.length?Q.mama.length+' yeni soru':(fbUser()?'Yeni soru yok':'Mesajlara giriş yapılmamış')}})}
+  if(!Q.mamaLoading){Q.mamaLoading=true;loadMama().then(()=>{Q.mamaLoading=false;const b=Q.root.querySelector('#qzMamaT');if(b){b.disabled=!Q.mama.length&&!getSess('mama');b.querySelector('span').textContent=Q.mama.length?Q.mama.length+' yeni soru':(fbUser()?'Yeni soru yok':'Mesajlara giriş yapılmamış')}})}
 }
 function startList(list,mode,topic){Q.list=list;Q.mode=mode;Q.topic=topic;Q.i=0;Q.stars=0;Q.res=[];Q.newBadge=null;show()}
-function start(topic){LV=lvOf(topic);startList(TOPICS[topic].gen().map(g=>g()),'topic',topic)}
-function startDaily(cb){LV=lvOf('karisik');Q.cb=cb;startList(shuffle(DAILY).slice(0,5).map(g=>g()),'daily','gunluk')}
-function startHata(){const h=LS.get('mila-quiz-hata',[]);if(!h.length)return;startList(shuffle(h).slice(0,10),'hata','hata')}
-function startMama(){if(!Q.mama.length)return;startList(Q.mama.slice().reverse().map(d=>({topic:"Mama'nın sorusu",text:d.q,say:d.q,lang:d.lang||'en',type:d.kind==='num'?'pad':d.kind==='mc'?'mc':'text',answer:d.kind==='num'?+d.answer:String(d.answer),options:d.kind==='mc'?shuffle((d.options||[]).concat([String(d.answer)]).filter((v,i,a)=>v&&a.indexOf(v)===i)):null,_id:d.id})),'mama','mama')}
+function start(topic,fresh){if(!fresh&&resume(topic))return;LV=lvOf(topic);startList(TOPICS[topic].gen().map(g=>g()),'topic',topic)}
+function startDaily(cb){Q.cb=cb;if(resume('gunluk'))return;LV=lvOf('karisik');startList(shuffle(DAILY).slice(0,5).map(g=>g()),'daily','gunluk')}
+function startHata(fresh){if(!fresh&&resume('hata'))return;const h=LS.get('mila-quiz-hata',[]);if(!h.length)return;startList(shuffle(h).slice(0,10),'hata','hata')}
+function startMama(){if(resume('mama'))return;if(!Q.mama.length)return;startList(Q.mama.slice().reverse().map(d=>({topic:"Mama'nın sorusu",text:d.q,say:d.q,lang:d.lang||'en',type:d.kind==='num'?'pad':d.kind==='mc'?'mc':'text',answer:d.kind==='num'?+d.answer:String(d.answer),options:d.kind==='mc'?shuffle((d.options||[]).concat([String(d.answer)]).filter((v,i,a)=>v&&a.indexOf(v)===i)):null,_id:d.id})),'mama','mama')}
 function header(){return `<div class="qz-top"><button class="qz-x" data-a="home" aria-label="Geri">‹</button><div class="qz-prog">${Q.list.map((_,i)=>`<i class="${i<Q.res.length?(Q.res[i]===2?'ok':Q.res[i]===1?'half':'bad'):i===Q.i?'cur':''}"></i>`).join('')}</div><div class="qz-stars">${STAR}${Q.stars}</div><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>`}
 function padHtml(){return `<div class="qz-padwrap"><div class="qz-disp" id="qzDisp">?</div><div id="qzInput"></div></div><div class="qz-heard" id="qzHeard"></div>`}
 function keypad(){return `<div class="qz-pad">${[1,2,3].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="back">⌫</button>${[4,5,6].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="go" data-k="go">Tamam</button>${[7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}${SR?`<button class="mic" data-k="mic" aria-label="Sesle cevapla">${ICO.mic}</button>`:'<span></span>'}<button data-k="0">0</button><button class="wr" data-k="write" aria-label="Elle yaz">${ICO.pen}</button></div>`}
@@ -538,6 +549,7 @@ function show(){
     <div class="qz-q${q.big?' big':''}">${esc(q.text)}</div>${q.html||''}
     <div class="qz-ans">${ans}</div><div id="qzAfter"></div>
     <div class="qz-fb" id="qzFb"></div></div></div>`;
+  saveSess();
   if(q.type==='pad')setInput();
   if(q.type==='match')setupMatch(q);
   if(q.type==='clock')setupClock();
@@ -555,12 +567,12 @@ function onClick(e){
   const t=e.target;
   const a=t.closest('[data-a]');const act=a&&a.dataset.a;
   if(act==='close'){close();return}
-  if(act==='home'){stopYaris();home();return}
+  if(act==='home'){stopYaris();stopScratch();const S=SS();S.active=null;LS.set('mila-quiz-sess',S);home();return}
   if(act==='soon'){speak('Türkçe ve İngilizce quizler çok yakında geliyor!');return}
   if(act==='speak'){const q=Q.list[Q.i];if(q)speak(q.say||q.text,q.lang);return}
   if(act==='scratch'){toggleScratch();return}
   if(act==='next'){next();return}
-  if(act==='again'){if(Q.mode==='topic')start(Q.topic);else if(Q.mode==='hata')startHata();else home();return}
+  if(act==='again'){if(Q.mode==='topic')start(Q.topic,true);else if(Q.mode==='hata')startHata(true);else home();return}
   if(act==='yaris'){yaris();return}
   if(act==='hata'){startHata();return}
   if(act==='mama'){startMama();return}
@@ -653,6 +665,7 @@ function finish(got,ok){
   $('#qzAfter').innerHTML=sol+`<button class="qz-next" data-a="next">${Q.i<Q.list.length-1?'Sonraki soru ›':'Sonucu gör'}</button>`;
   const pg=Q.root.querySelectorAll('.qz-prog i')[Q.i];if(pg)pg.className=got===2?'ok':got===1?'half':'bad';
   const st=Q.root.querySelector('.qz-stars');if(st)st.innerHTML=STAR+Q.stars;
+  saveSess();
 }
 function next(){stopScratch();if(Q.i<Q.list.length-1){Q.i++;show()}else end()}
 const TNAME=()=>Q.mode==='daily'?'Günün 5 sorusu':Q.mode==='hata'?'Hata defteri':Q.mode==='mama'?"Mama'nın soruları":TOPICS[Q.topic].n;
@@ -664,7 +677,8 @@ function end(){
   const tkey=Q.mode==='daily'?'karisik':Q.topic;
   if(TOPICS[tkey]){const S=LS.get('mila-quiz-stats',{});const before=medalsOf(tkey);S[tkey]=S[tkey]||{stars:0,n:0};S[tkey].stars+=Q.stars;S[tkey].n++;LS.set('mila-quiz-stats',S);const after=medalsOf(tkey);if(after>before)badge=after-1;
     if(lvMode()==='oto'&&Q.mode==='topic'){const L=LS.get('mila-quiz-lv',{});const cur=L[tkey]||2;let nl=cur;if(pct>=.85&&cur<3)nl=cur+1;else if(pct<.5&&cur>1)nl=cur-1;if(nl!==cur){L[tkey]=nl;LS.set('mila-quiz-lv',L);lvMsg=nl>cur?'Bir sonraki sefer sorular biraz daha zor olacak!':'Bir sonraki sefer biraz daha kolay sorularla devam edeceğiz.'}}}
-  if(Q.mode==='daily'&&Q.cb){try{Q.cb(Q.stars,max)}catch(e){}Q.cb=null}
+  dropSess(sessKey());
+  if(Q.mode==='daily'){const f=Q.cb||window.MilaQuiz.onDaily;if(f)try{f(Q.stars,max)}catch(e){}Q.cb=null}
   Q.lastSum=`I finished "${TNAME()}" in my Math quiz: ${Q.stars} / ${max} stars ⭐`;
   if(Q.mode==='mama'){const ok=Q.res.filter(x=>x>0).length;Q.lastSum=`I answered your ${Q.list.length} question${Q.list.length>1?'s':''}: ${ok} correct ⭐`;Q.mama=[];autoMama()}
   const canSend=window.MKChat&&MKChat.send&&fbUser()&&Q.mode!=='mama';
@@ -784,8 +798,9 @@ function toggleScratch(){if(SC){stopScratch();return}
 function stopScratch(){if(!SC)return;SC.cv.remove();SC.bar.remove();SC=null;const t=Q.root&&Q.root.querySelector('[data-a="scratch"]');if(t)t.classList.remove('on')}
 
 /* ---------- public ---------- */
-function open(){if(!Q.root)build();home();Q.root.hidden=false}
-function daily(cb){if(!Q.root)build();Q.root.hidden=false;startDaily(cb)}
-function close(){stopScratch();stopYaris();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(rec)try{rec.stop()}catch(e){}if(Q.root)Q.root.hidden=true}
+function open(){if(!Q.root)build();Q.root.hidden=false;document.body.classList.add('qz-on');LS.set('mila-quiz-open',Date.now());const a=SS().active;if(a&&resume(a))return;home()}
+function daily(cb){if(!Q.root)build();Q.root.hidden=false;document.body.classList.add('qz-on');LS.set('mila-quiz-open',Date.now());startDaily(cb)}
+function close(){stopScratch();stopYaris();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(rec)try{rec.stop()}catch(e){}if(Q.root)Q.root.hidden=true;document.body.classList.remove('qz-on');LS.set('mila-quiz-open',0)}
+setTimeout(()=>{const t=LS.get('mila-quiz-open',0);if(t&&Date.now()-t<6*3600e3&&SS().active)open()},400);
 window.MilaQuiz={open,close,daily,_gen:TOPICS,_parse:parseTR,_classify:classify,_tpl:TPL};
 })();
