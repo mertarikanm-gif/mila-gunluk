@@ -290,8 +290,13 @@ table.grid .e{display:inline-block;width:12px;height:12px;border-radius:50%;bord
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="quiz.js?v=20261219c"></script>
-<script src="mkchat.js?v=20261219b"></script>
+<script>
+/* otomatik güncelleme: yeni sürüm yayınlanınca sayfayı önbelleği atlayarak yeniler */
+(function(){const APPV='20261219d';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APPV){const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);location.replace(u.toString())}}).catch(()=>{})}
+chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
+</script>
+<script src="quiz.js?v=20261219d"></script>
+<script src="mkchat.js?v=20261219d"></script>
 <audio id="voice" preload="auto" playsinline></audio>
 
 <script>
