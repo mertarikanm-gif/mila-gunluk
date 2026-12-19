@@ -293,10 +293,10 @@ body.app-paused header,body.app-paused .week,body.app-paused .cols,body.app-paus
 <script src="firebase-config.js"></script>
 <script>
 /* otomatik güncelleme: yeni sürüm yayınlanınca sayfayı önbelleği atlayarak yeniler */
-(function(){const APPV='20261219h';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APPV){const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);location.replace(u.toString())}}).catch(()=>{})}
+(function(){const APPV='20261219i';function chk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&j.v!==APPV){const u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);location.replace(u.toString())}}).catch(()=>{})}
 chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()})})();
 </script>
-<script src="quiz.js?v=20261219h"></script>
+<script src="quiz.js?v=20261219i"></script>
 <script src="mkchat.js?v=20261219g"></script>
 <audio id="voice" preload="auto" playsinline></audio>
 

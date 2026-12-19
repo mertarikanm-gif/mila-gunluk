@@ -37,21 +37,21 @@ function gToplama(){let a,b;if(Math.random()<.5){a=R(1,8)*10+R(0,5);b=R(1,4)*10+
   return{topic:'Toplama',text:`${a} + ${b} = ?`,say:`${a} artı ${b} kaç eder?`,big:true,type:MODE(),answer:ans,options:mcFrom(ans)}}
 function gCikarma(){let a=R(30,99),b=R(11,a-5);if(Math.random()<.5){b=R(1,Math.floor(a/10))*10;}const ans=a-b;
   return{topic:'Çıkarma',text:`${a} − ${b} = ?`,say:`${a} eksi ${b} kaç eder?`,big:true,type:MODE(),answer:ans,options:mcFrom(ans)}}
-function gEksik(){const op=pick(['+','-']);let a,b,c;if(op==='+'){a=R(12,60);b=R(10,99-a);c=a+b;return{topic:'Toplama',text:`${a} + ▢ = ${c}`,say:`${a} artı kaç ${c} eder?`,big:true,type:'pad',answer:b}}
+function gEksik(o){const op=o||pick(['+','-']);let a,b,c;if(op==='+'){a=R(12,60);b=R(10,99-a);c=a+b;return{topic:'Toplama',text:`${a} + ▢ = ${c}`,say:`${a} artı kaç ${c} eder?`,big:true,type:'pad',answer:b}}
   a=R(40,99);b=R(10,a-10);c=a-b;return{topic:'Çıkarma',text:`${a} − ▢ = ${c}`,say:`${a} eksi kaç ${c} eder?`,big:true,type:'pad',answer:b}}
 const PROB=[
- ()=>{const a=R(12,45),b=R(10,40);return{t:`Mila'nın ${a} boyası var. Annesi ${b} boya daha aldı. Mila'nın kaç boyası oldu?`,ans:a+b}},
- ()=>{const a=R(30,80),b=R(10,a-8);return{t:`Mila'nın ${a} boncuğu var. ${b} tanesini bilekliğe taktı. Kaç boncuğu kaldı?`,ans:a-b}},
- ()=>{const a=R(10,40),b=R(5,30);return{t:`Arya ${a} sayfa kitap okudu. Mila ondan ${b} sayfa fazla okudu. Mila kaç sayfa okudu?`,ans:a+b}},
- ()=>{const a=R(20,32),b=R(8,a-6);return{t:`Sınıfta ${a} öğrenci var. ${b} tanesi kız. Sınıfta kaç erkek öğrenci var?`,ans:a-b}},
- ()=>{const a=R(10,45),b=R(10,45);return{t:`Bir kutuda ${a} kırmızı ve ${b} mavi kalem var. Kutuda toplam kaç kalem var?`,ans:a+b}},
- ()=>{const a=R(40,95),b=R(12,a-10);return{t:`Mila ${a} lira biriktirdi. ${b} liralık bir kitap aldı. Kaç lirası kaldı?`,ans:a-b}},
- ()=>{const a=R(20,50),b=R(5,15),c=R(5,20);return{t:`Otobüste ${a} yolcu vardı. Durakta ${b} yolcu indi, ${c} yolcu bindi. Otobüste kaç yolcu oldu?`,ans:a-b+c}},
- ()=>{const a=R(25,70),b=R(10,a-10);return{t:`Ağaçta ${a} elma vardı. Rüzgârda ${b} tanesi düştü. Ağaçta kaç elma kaldı?`,ans:a-b}},
- ()=>{const a=R(15,40),b=R(15,40);return{t:`Bahçede ${a} lale ve ${b} papatya var. Bahçede toplam kaç çiçek var?`,ans:a+b}},
- ()=>{const a=R(30,60),b=R(10,25);return{t:`Mila'nın ${a} çıkartması var. Arya'nın çıkartması Mila'nınkinden ${b} tane az. Arya'nın kaç çıkartması var?`,ans:a-b}}
+ ()=>{const a=R(12,45),b=R(10,40);return{t:`Mila'nın ${a} boyası var. Annesi ${b} boya daha aldı. Mila'nın kaç boyası oldu?`,op:'+',ans:a+b}},
+ ()=>{const a=R(30,80),b=R(10,a-8);return{t:`Mila'nın ${a} boncuğu var. ${b} tanesini bilekliğe taktı. Kaç boncuğu kaldı?`,op:'-',ans:a-b}},
+ ()=>{const a=R(10,40),b=R(5,30);return{t:`Arya ${a} sayfa kitap okudu. Mila ondan ${b} sayfa fazla okudu. Mila kaç sayfa okudu?`,op:'+',ans:a+b}},
+ ()=>{const a=R(20,32),b=R(8,a-6);return{t:`Sınıfta ${a} öğrenci var. ${b} tanesi kız. Sınıfta kaç erkek öğrenci var?`,op:'-',ans:a-b}},
+ ()=>{const a=R(10,45),b=R(10,45);return{t:`Bir kutuda ${a} kırmızı ve ${b} mavi kalem var. Kutuda toplam kaç kalem var?`,op:'+',ans:a+b}},
+ ()=>{const a=R(40,95),b=R(12,a-10);return{t:`Mila ${a} lira biriktirdi. ${b} liralık bir kitap aldı. Kaç lirası kaldı?`,op:'-',ans:a-b}},
+ ()=>{const a=R(20,50),b=R(5,15),c=R(5,20);return{t:`Otobüste ${a} yolcu vardı. Durakta ${b} yolcu indi, ${c} yolcu bindi. Otobüste kaç yolcu oldu?`,op:'x',ans:a-b+c}},
+ ()=>{const a=R(25,70),b=R(10,a-10);return{t:`Ağaçta ${a} elma vardı. Rüzgârda ${b} tanesi düştü. Ağaçta kaç elma kaldı?`,op:'-',ans:a-b}},
+ ()=>{const a=R(15,40),b=R(15,40);return{t:`Bahçede ${a} lale ve ${b} papatya var. Bahçede toplam kaç çiçek var?`,op:'+',ans:a+b}},
+ ()=>{const a=R(30,60),b=R(10,25);return{t:`Mila'nın ${a} çıkartması var. Arya'nın çıkartması Mila'nınkinden ${b} tane az. Arya'nın kaç çıkartması var?`,op:'-',ans:a-b}}
 ];
-function gProblem(){const p=pick(PROB)();return{topic:'Problemler',text:p.t,say:p.t,type:Math.random()<.75?'pad':'mc',answer:p.ans,options:mcFrom(p.ans)}}
+function gProblem(op){const pool=op?PROB.filter(f=>f().op===op):PROB;const p=pick(pool)();return{topic:op==='+'?'Toplama problemi':op==='-'?'Çıkarma problemi':'Problemler',text:p.t,say:p.t,type:Math.random()<.75?'pad':'mc',answer:p.ans,options:mcFrom(p.ans)}}
 function gBasamak(){const t=R(1,9),o=R(0,9),n=t*10+o;const k=R(0,4);
   if(k===0)return{topic:'Basamaklar',text:`${n} sayısının onlar basamağındaki rakam kaçtır?`,say:`${n} sayısının onlar basamağındaki rakam kaçtır?`,type:'mc',answer:t,options:opts(t,[o,t*10,(t+1)%10])};
   if(k===1)return{topic:'Basamaklar',text:`${t} onluk ve ${o} birlik hangi sayıdır?`,say:`${t} onluk ve ${o} birlik hangi sayıdır?`,type:Math.random()<.5?'mc':'pad',answer:n,options:opts(n,[o*10+t,t+o,n+10>99?n-10:n+10])};
@@ -64,8 +64,8 @@ function gGeoMC(){const s=pick(Object.keys(SH));const o=shuffle([s,...shuffle(Ob
   return{topic:'Geometrik cisimler',text:`Hangisi ${SHNAME[s]}?`,say:`Hangisi ${SHNAME[s]}?`,type:'mcimg',answer:s,options:o.map(k=>({v:k,html:SH[k]()}))}}
 function gGeoYuz(){const s=pick(['uprizma','dprizma','kup']);const G={uprizma:'Üçgen prizmanın',dprizma:'Dikdörtgen prizmanın',kup:'Küpün'}[s];const k=pick(['yüzü','köşesi']);const v=k==='yüzü'?{uprizma:5,dprizma:6,kup:6}[s]:{uprizma:6,dprizma:8,kup:8}[s];
   return{topic:'Geometrik cisimler',text:`${G} kaç ${k} vardır?`,say:`${G} kaç ${k} vardır?`,html:`<div class="qz-shape">${SH[s]()}</div>`,type:'mc',answer:v,options:opts(v,[v+1,v-1,v+2])}}
-function gEslestirOp(){const pairs=[],used=new Set();let g=0;while(pairs.length<4&&g++<100){let a,b,l,res;if(Math.random()<.5){a=R(10,60);b=R(5,35);l=`${a} + ${b}`;res=a+b}else{a=R(30,95);b=R(5,a-10);l=`${a} − ${b}`;res=a-b}if(used.has(res))continue;used.add(res);pairs.push({l,r:String(res)})}
-  return{topic:'Eşleştirme',text:'İşlemleri sonuçlarıyla eşleştir.',say:'Parmağınla çizgi çekerek işlemleri sonuçlarıyla eşleştir.',type:'match',pairs}}
+function gEslestirOp(op){const pairs=[],used=new Set();let g=0;while(pairs.length<4&&g++<100){let a,b,l,res;if(op==='+'||(!op&&Math.random()<.5)){a=R(10,60);b=R(5,35);l=`${a} + ${b}`;res=a+b}else{a=R(30,95);b=R(5,a-10);l=`${a} − ${b}`;res=a-b}if(used.has(res))continue;used.add(res);pairs.push({l,r:String(res)})}
+  return{topic:op==='+'?'Toplama':op==='-'?'Çıkarma':'İşlemler',text:'İşlemleri sonuçlarıyla eşleştir.',say:'Parmağınla çizgi çekerek işlemleri sonuçlarıyla eşleştir.',type:'match',pairs}}
 function gEslestirGeo(){const keys=shuffle(Object.keys(OBJ)).slice(0,4);
   return{topic:'Geometrik cisimler',text:'Eşyaları benzedikleri geometrik cisimle eşleştir.',say:'Parmağınla çizerek eşyaları benzedikleri geometrik cisimle eşleştir.',type:'match',img:true,pairs:keys.map(k=>({l:OBJ[k].svg,ln:OBJ[k].n,r:SH[OBJ[k].s](),rn:SHNAME[OBJ[k].s]}))}}
 function gBoyaGeo(){const target=pick(['uprizma','dprizma','silindir','kup','kure']);const items=[];const nT=R(2,3);for(let i=0;i<nT;i++)items.push(target);while(items.length<8)items.push(pick(Object.keys(SH).filter(x=>x!==target)));
@@ -95,7 +95,8 @@ function clockSvg(h,m,live){const ma=m*6,ha=((h%12)+m/60)*30;let t='';
   for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=84,r2=i%5?79:72;t+=`<line x1="${(100+Math.sin(a)*r1).toFixed(1)}" y1="${(100-Math.cos(a)*r1).toFixed(1)}" x2="${(100+Math.sin(a)*r2).toFixed(1)}" y2="${(100-Math.cos(a)*r2).toFixed(1)}" stroke="#3B2430" stroke-width="${i%5?1.5:3.5}" stroke-linecap="round"/>`}
   for(let n=1;n<=12;n++){const a=n*30*Math.PI/180;t+=`<text x="${(100+Math.sin(a)*60).toFixed(1)}" y="${(100-Math.cos(a)*60+7).toFixed(1)}" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="700" font-size="20" fill="#3B2430">${n}</text>`}
   return `<svg viewBox="0 0 200 200" class="clk"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#3B2430" stroke-width="6"/>${t}<g class="hh" transform="rotate(${ha} 100 100)"><line x1="100" y1="108" x2="100" y2="54" stroke="#3B2430" stroke-width="10" stroke-linecap="round"/></g><g class="mh" transform="rotate(${ma} 100 100)"><line x1="100" y1="110" x2="100" y2="24" stroke="#E8435A" stroke-width="6" stroke-linecap="round"/></g><circle cx="100" cy="100" r="7" fill="#3B2430"/>${live?'<circle cx="100" cy="100" r="100" fill="transparent"/>':''}</svg>`}
-const fmtT=(h,m)=>`${h}:${pad2(m)}`;
+const hr12=x=>((x-1)%12+12)%12+1;
+const fmtT=(h,m)=>`${hr12(h)}:${pad2(m)}`;
 const minsLV=()=>LV===1?[0,30]:LV===2?[0,15,30,45]:Array.from({length:12},(_,i)=>i*5);
 function sayT(h,m){return m===0?`saat ${h}`:m===30?`saat ${h} buçuk`:`saat ${h} ${m}`}
 function gSaatOku(){const h=R(1,12),m=pick(minsLV());const ans=fmtT(h,m);
@@ -105,7 +106,7 @@ function gSaatKur(){const h=R(1,12),m=pick(minsLV());
   return{topic:'Saat',text:`Saati ${fmtT(h,m)} yap.`,say:`Akrebi ve yelkovanı parmağınla çevir. ${sayT(h,m)} yap.`,type:'clock',answer:{h,m}}}
 function gSaatSure(){const h=R(1,9),d=R(1,3),m=LV===1?0:pick([0,30]);const ans=fmtT(h+d,m);
   const what=pick(['parka','dedesine','yüzmeye','sinemaya']);
-  return{topic:'Saat',text:`Mila saat ${fmtT(h,m)} olunca ${what} gitti. ${d} saat sonra eve döndü. Eve döndüğünde saat kaçtı?`,say:`Mila ${sayT(h,m)} olunca ${what} gitti. ${d} saat sonra eve döndü. Eve döndüğünde saat kaçtı?`,type:'mc',answer:ans,options:optsS(ans,[fmtT(h+d+1,m),fmtT(h+d-1||12,m),fmtT(h,m),fmtT(h+d,(m+30)%60)])}}
+  return{topic:'Saat problemi',text:`Mila saat ${fmtT(h,m)} olunca ${what} gitti. ${d} saat sonra eve döndü. Eve döndüğünde saat kaçtı?`,say:`Mila ${sayT(h,m)} olunca ${what} gitti. ${d} saat sonra eve döndü. Eve döndüğünde saat kaçtı?`,type:'mc',answer:ans,options:optsS(ans,[fmtT(h+d+1,m),fmtT(h+d-1||12,m),fmtT(h,m),fmtT(h+d,(m+30)%60)])}}
 
 /* ---------- para ---------- */
 const MCOL={5:'#B98AD9',10:'#E8807F',20:'#6FBF8E',50:'#F2A65A',100:'#6AA8E0'};
@@ -118,7 +119,7 @@ function gParaSay(){const vals=LV===1?[1,5,10]:LV===2?[1,5,10,20]:[1,5,10,20,50]
 function gParaYap(){const t=LV===1?R(6,20):LV===2?R(15,60):R(30,99);
   return{topic:'Paralarımız',text:`Kumbaraya ${t} lira koy.`,say:`Paralara dokunarak kumbaraya ${t} lira koy. Yanlış koyduğun paraya dokunursan geri çıkar.`,type:'money',answer:t}}
 function gParaUstu(){const pay=LV===1?pick([10,20]):pick([20,50,100]);const p=R(Math.ceil(pay/4),pay-1);const it=pick(['kitap','top','boya kalemi','oyuncak bebek','puzzle']);
-  return{topic:'Paralarımız',text:`Mila ${pay} lira ile ${p} liralık bir ${it} aldı. Kaç lira para üstü alır?`,say:`Mila ${pay} lira ile ${p} liralık bir ${it} aldı. Kaç lira para üstü alır?`,type:'pad',answer:pay-p}}
+  return{topic:'Para problemi',text:`Mila ${pay} lira ile ${p} liralık bir ${it} aldı. Kaç lira para üstü alır?`,say:`Mila ${pay} lira ile ${p} liralık bir ${it} aldı. Kaç lira para üstü alır?`,type:'pad',answer:pay-p}}
 
 /* ---------- çarpma ---------- */
 const APPLE='<svg viewBox="0 0 24 24" class="ap"><path d="M12 7c-2-2-8-2-8 5 0 5 4 10 8 8 4 2 8-3 8-8 0-7-6-7-8-5z" fill="#E8435A"/><path d="M12 7c0-2 1-4 3-5" stroke="#6B4A2A" stroke-width="2" fill="none"/><path d="M13 5c2-2 4-1 5 0-2 1-3 1-5 0z" fill="#4E9E5E"/></svg>';
@@ -220,11 +221,12 @@ function gVeri(){const k2=LV===3;const ks=Object.keys(FRU);let c;do{c=ks.map(()=
   const s=c.reduce((x,y)=>x+y,0);return{topic:'Veri',text:'Sınıfta toplam kaç çocuk var?',say:'Tabloya bak. Sınıfta toplam kaç çocuk var?',html:tbl,type:'pad',answer:s}}
 
 /* ---------- konular ---------- */
+const gEksikT=()=>gEksik('+'),gEksikC=()=>gEksik('-'),gEslT=()=>gEslestirOp('+'),gEslC=()=>gEslestirOp('-'),gProbT=()=>gProblem('+'),gProbC=()=>gProblem('-');
 const rep=(f,n)=>Array.from({length:n},()=>f);
 const TOPICS={
  karisik:{n:'Karışık Quiz',d:'Her konudan 12 soru',gen:()=>shuffle([gToplamaL,gCikarmaL,gEksik,gProblem,gBasamak,gKarsilastir,gGeoMC,gEslestirOp,gEslestirGeo,gBoyaGeo,gBoyaBalon,gGeoYuz,gSaatOku,gSaatKur,gParaSay,gParaYap,gCarpGrup,gRitmik,gCetvel,gNLZipla,gNLOku,gOruntu,gTekCift,gKesirBoya,gKesirMC,gDuzlem,gSimetri,gVeri]).slice(0,12)},
- toplama:{n:'Toplama',d:'İki basamaklı toplama',gen:()=>[gToplamaL,gToplamaL,gToplamaL,gEksik,gToplamaL,gBoyaBalon,gEslestirOp,gToplamaL,gProblem,gToplamaL]},
- cikarma:{n:'Çıkarma',d:'Onluk bozarak ve bozmadan',gen:()=>[gCikarmaL,gCikarmaL,gCikarmaL,gEksik,gCikarmaL,gEslestirOp,gCikarmaL,gProblem,gCikarmaL,gCikarmaL]},
+ toplama:{n:'Toplama',d:'İki basamaklı toplama',gen:()=>[gToplamaL,gToplamaL,gToplamaL,gEksikT,gToplamaL,gBoyaBalon,gEslT,gToplamaL,gProbT,gToplamaL]},
+ cikarma:{n:'Çıkarma',d:'Onluk bozarak ve bozmadan',gen:()=>[gCikarmaL,gCikarmaL,gCikarmaL,gEksikC,gCikarmaL,gEslC,gCikarmaL,gProbC,gCikarmaL,gCikarmaL]},
  problem:{n:'Problemler',d:'Hikâyeli sorular',gen:()=>shuffle([...rep(gProblem,6),gParaUstu,gSaatSure])},
  basamak:{n:'Birlik ve Onluk',d:'Basamaklar, bloklar',gen:()=>[gBasamak,gBasamak,gBasamak,gKarsilastir,gBasamak,gBasamak,gKarsilastir,gBasamak,gBasamak,gBasamak]},
  carpma:{n:'Çarpma',d:'Gruplar, ritmik sayma',gen:()=>shuffle([gCarpGrup,gCarpGrup,gCarpGrup,gRitmik,gRitmik,gRitmik,gCarpIslem,gCarpIslem,gCarpIslem])},
@@ -528,11 +530,12 @@ function startHata(fresh){if(!fresh&&resume('hata'))return;const h=LS.get('mila-
 function startMama(){if(resume('mama'))return;if(!Q.mama.length)return;startList(Q.mama.slice().reverse().map(d=>({topic:"Mama'nın sorusu",text:d.q,say:d.q,lang:d.lang||'en',type:d.kind==='num'?'pad':d.kind==='mc'?'mc':'text',answer:d.kind==='num'?+d.answer:String(d.answer),options:d.kind==='mc'?shuffle((d.options||[]).concat([String(d.answer)]).filter((v,i,a)=>v&&a.indexOf(v)===i)):null,_id:d.id})),'mama','mama')}
 function header(rv){return `<div class="qz-top"><button class="qz-x" data-a="home" aria-label="Geri">‹</button><div class="qz-prog">${Q.list.map((_,i)=>`<i ${i<=Q.res.length?`data-rv="${i}"`:''} class="${i<Q.res.length?(Q.res[i]===2?'ok':Q.res[i]===1?'half':'bad'):i===Q.res.length&&rv==null?'cur':''}${rv===i?' view':''}${i===Q.res.length&&rv!=null?' cur2':''}"></i>`).join('')}</div><div class="qz-stars">${STAR}${Q.stars}</div><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>`}
 function padHtml(){return `<div class="qz-padwrap"><div class="qz-disp" id="qzDisp">?</div><div id="qzInput"></div></div><div class="qz-heard" id="qzHeard"></div>`}
-function keypad(){return `<div class="qz-pad">${[1,2,3].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="back">⌫</button>${[4,5,6].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="go" data-k="go">Tamam</button>${[7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}${SR?`<button class="mic" data-k="mic" aria-label="Sesle cevapla">${ICO.mic}</button>`:'<span></span>'}<button data-k="0">0</button><button class="wr" data-k="write" aria-label="Elle yaz">${ICO.pen}</button></div>`}
+function keypad(){return `<div class="qz-pad">${[1,2,3].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="back">⌫</button>${[4,5,6].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="go" data-k="go">Tamam</button>${[7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}${SR&&!micOff()?`<button class="mic" data-k="mic" aria-label="Sesle cevapla">${ICO.mic}</button>`:'<span></span>'}<button data-k="0">0</button><button class="wr" data-k="write" aria-label="Elle yaz">${ICO.pen}</button></div>`}
 function writePad(){return `<div class="qz-write"><canvas id="qzWc"></canvas><div class="row"><button data-k="wclear">Sil</button><button data-k="wpad">Tuşlar</button><button class="go" data-k="go">Tamam</button></div></div>`}
 function setInput(){const box=$('#qzInput');if(!box)return;const w=LS.get('mila-quiz-write',false);box.innerHTML=w?writePad():keypad();
-  $('#qzHeard').textContent=w?'Cevabı parmağınla kutuya yaz.':(SR?'Kırmızı mikrofona basıp cevabı söyleyebilirsin.':'');if(w)setupWrite()}
+  $('#qzHeard').textContent=w?'Cevabı parmağınla kutuya yaz.':(SR&&!micOff()?'Kırmızı mikrofona basıp cevabı söyleyebilirsin.':'');if(w)setupWrite()}
 function show(){
+  stopMic();
   const q=Q.list[Q.i];Q.tries=0;Q.locked=false;Q.val='';Q.sel=null;Q.given=null;Q.att=[];Q.mine=null;Q.rv=null;
   let ans='';
   if(q.type==='mc'){const long=q.options.some(v=>String(v).length>6);ans=`<div class="qz-mc${long?' txt':''}">${q.options.map(v=>`<button data-mc="${esc(v)}">${esc(v)}</button>`).join('')}</div>`}
@@ -575,7 +578,7 @@ function onClick(e){
   const t=e.target;
   const a=t.closest('[data-a]');const act=a&&a.dataset.a;
   if(act==='close'){close();return}
-  if(act==='home'){stopYaris();stopScratch();const S=SS();S.active=null;LS.set('mila-quiz-sess',S);home();return}
+  if(act==='home'){stopMic();stopYaris();stopScratch();const S=SS();S.active=null;LS.set('mila-quiz-sess',S);home();return}
   if(act==='soon'){speak('Türkçe ve İngilizce quizler çok yakında geliyor!');return}
   if(act==='speak'){const q=Q.list[Q.rv!=null?Q.rv:Q.i];if(q)speak(q.say||q.text,q.lang);return}
   if(act==='scratch'){toggleScratch();return}
@@ -604,6 +607,7 @@ function onClick(e){
   const mv=t.closest('[data-mv]');if(mv){if(Q.tray.length<14){Q.tray.push(+mv.dataset.mv);drawTray()}return}
   const ti=t.closest('[data-ti]');if(ti){Q.tray.splice(+ti.dataset.ti,1);drawTray();return}
   const nl=t.closest('[data-nl]');if(nl){Q.nlv=+nl.dataset.nl;const n=q.nl;const bn=$('#qzBun');if(bn)bn.setAttribute('transform',`translate(${nlX(n.lo,n.hi,Q.nlv)} 62)`);$('#qzNLc').disabled=false;return}
+  {const bk0=t.closest('[data-bk]');if(bk0&&Q.sel!=null&&Q.place){Q.place[Q.sel]=bk0.dataset.bk;Q.sel=null;renderSort();return}}
   const ch=t.closest('[data-chip]');if(ch){const i=+ch.dataset.chip;if(Q.place[i]){delete Q.place[i];Q.sel=null}else Q.sel=Q.sel===i?null:i;renderSort();return}
   const bk=t.closest('[data-bk]');if(bk&&Q.sel!=null){Q.place[Q.sel]=bk.dataset.bk;Q.sel=null;renderSort();return}
   const fs=t.closest('[data-fs]');if(fs){const i=+fs.dataset.fs;Q.fr.has(i)?Q.fr.delete(i):Q.fr.add(i);$('#qzFrac').innerHTML=fracSvg(q.kind,q.parts,[...Q.fr],true);return}
@@ -623,18 +627,31 @@ function padKey(k,btn){
   else if(Q.val.length<3){Q.val=(Q.val==='0'?'':Q.val)+k}
   d.className='qz-disp';d.textContent=Q.val||'?';
 }
-let rec=null;
+let rec=null,recT=null,recW=null,micFail=0;
+const micOff=()=>LS.get('mila-quiz-nomic',false)||micFail>=2;
+function stopMic(){clearTimeout(recT);clearTimeout(recW);recT=recW=null;const r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){try{r.stop()}catch(e2){}}}
+  if(Q.root){const b=Q.root.querySelector('[data-k="mic"]');if(b)b.classList.remove('rec')}}
+function micFailed(msg,perm){stopMic();micFail++;if(perm)LS.set('mila-quiz-nomic',true);const h=Q.root&&Q.root.querySelector('#qzHeard');
+  if(micOff()){if(h)h.textContent='Mikrofon bu cihazda çalışmıyor. Tuşlarla ya da kalemle yazarak cevaplayabilirsin.';const b=Q.root&&Q.root.querySelector('[data-k="mic"]');if(b)b.style.visibility='hidden'}
+  else if(h)h.textContent=msg}
 function listen(btn){
-  if(!SR)return;if(rec){try{rec.stop()}catch(e){}return}
-  try{rec=new SR();rec.lang='tr-TR';rec.interimResults=false;rec.maxAlternatives=3;
-    btn.classList.add('rec');$('#qzHeard').textContent='Dinliyorum…';
-    rec.onresult=e=>{let n=null,heard='';for(const alt of e.results[0]){heard=heard||alt.transcript;const v=parseTR(alt.transcript);if(v!=null){n=v;heard=alt.transcript;break}}
-      $('#qzHeard').textContent=heard?`Duyduğum: "${heard}"`:'Anlayamadım, tekrar dener misin?';
-      if(n!=null&&n<=999){Q.val=String(n);const d=$('#qzDisp');d.className='qz-disp';d.textContent=Q.val;setTimeout(()=>answer(n,null),500)}};
-    rec.onerror=()=>{$('#qzHeard').textContent='Mikrofon çalışmadı. Tuşlarla da cevaplayabilirsin.'};
-    rec.onend=()=>{btn.classList.remove('rec');rec=null};
-    rec.start();
-  }catch(e){btn.classList.remove('rec');rec=null}
+  if(!SR||micOff())return;
+  if(rec){stopMic();const h=$('#qzHeard');if(h)h.textContent='Mikrofon kapatıldı.';return}
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  const qi=Q.i,qref=Q.list[Q.i];let got=false;
+  try{const r=new SR();rec=r;r.lang='tr-TR';r.interimResults=false;r.continuous=false;r.maxAlternatives=3;
+    btn.classList.add('rec');$('#qzHeard').textContent='Dinliyorum… (kapatmak için mikrofona tekrar dokun)';
+    r.onresult=e=>{if(rec!==r)return;got=true;let n=null,heard='';try{for(const alt of e.results[0]){heard=heard||alt.transcript;const v=parseTR(alt.transcript);if(v!=null){n=v;heard=alt.transcript;break}}}catch(x){}
+      stopMic();micFail=0;
+      if(Q.i!==qi||Q.list[Q.i]!==qref||Q.locked||Q.rv!=null)return;
+      const h=$('#qzHeard');if(h)h.textContent=heard?`Duyduğum: "${heard}"`:'Anlayamadım, tekrar dener misin?';
+      if(n!=null&&n<=999){Q.val=String(n);const d=$('#qzDisp');if(d){d.className='qz-disp';d.textContent=Q.val}setTimeout(()=>{if(Q.i===qi&&Q.list[Q.i]===qref&&!Q.locked&&Q.rv==null)answer(n,null)},500)}};
+    r.onerror=e=>{if(rec!==r)return;const c=e&&e.error;if(c==='not-allowed'||c==='service-not-allowed')micFailed('',true);else if(c==='no-speech'||c==='aborted'){stopMic();const h=$('#qzHeard');if(h)h.textContent='Bir şey duyamadım. Tekrar dokunup söyleyebilirsin.'}else micFailed('Mikrofon çalışmadı. Tuşlarla da cevaplayabilirsin.')};
+    r.onend=()=>{if(rec!==r)return;stopMic();if(!got){const h=$('#qzHeard');if(h&&/Dinliyorum/.test(h.textContent))h.textContent='Bir şey duyamadım. Tekrar dokunup söyleyebilirsin.'}};
+    recT=setTimeout(()=>{if(rec===r){try{r.stop()}catch(e){}}},6000);
+    recW=setTimeout(()=>{if(rec===r)micFailed('Mikrofon cevap vermedi, kapattım. Tuşlarla cevaplayabilirsin.')},9000);
+    r.start();
+  }catch(e){micFailed('Mikrofon açılamadı. Tuşlarla cevaplayabilirsin.')}
 }
 const norm=x=>String(x).replace(/\u0307/g,'').toLowerCase().replace(/[.!?,;:'"]/g,'').replace(/\s+/g,' ').trim();
 function answer(v,btn){
@@ -681,7 +698,7 @@ function finish(got,ok){
   saveSess();
 }
 function next(){stopScratch();if(Q.i<Q.list.length-1){Q.i++;show()}else end()}
-function review(i){const q=Q.list[i],sn=(Q.snaps||[])[i]||{h:'',att:[],got:Q.res[i]};Q.rv=i;
+function review(i){stopMic();const q=Q.list[i],sn=(Q.snaps||[])[i]||{h:'',att:[],got:Q.res[i]};Q.rv=i;
   const got=Q.res[i];const verdict=got===2?'İlk denemede doğru!':got===1?'İkinci denemede doğru.':'Bu soruda zorlandın.';
   const showAtt=['pad','text','mc','cmp'].includes(q.type)&&sn.att&&sn.att.length;
   Q.root.innerHTML=header(i)+`<div class="qz-body"><div class="qz-card qz-rev" id="qzCard">
@@ -828,7 +845,7 @@ function stopScratch(){if(!SC)return;SC.cv.remove();SC.bar.remove();SC=null;cons
 function qzEvt(d){try{window.dispatchEvent(new CustomEvent('mila-quiz',{detail:d}))}catch(e){}}
 function open(){if(!Q.root)build();Q.root.hidden=false;document.body.classList.add('qz-on');qzEvt('open');LS.set('mila-quiz-open',Date.now());const a=SS().active;if(a&&resume(a))return;home()}
 function daily(cb){if(!Q.root)build();Q.root.hidden=false;document.body.classList.add('qz-on');qzEvt('open');LS.set('mila-quiz-open',Date.now());startDaily(cb)}
-function close(){stopScratch();stopYaris();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(rec)try{rec.stop()}catch(e){}if(Q.root)Q.root.hidden=true;document.body.classList.remove('qz-on');qzEvt('close');LS.set('mila-quiz-open',0)}
+function close(){stopScratch();stopYaris();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}stopMic();if(Q.root)Q.root.hidden=true;document.body.classList.remove('qz-on');qzEvt('close');LS.set('mila-quiz-open',0)}
 setTimeout(()=>{const t=LS.get('mila-quiz-open',0);if(t&&Date.now()-t<6*3600e3&&SS().active)open()},400);
 window.MilaQuiz={open,close,daily,_gen:TOPICS,_parse:parseTR,_classify:classify,_tpl:TPL};
 })();
