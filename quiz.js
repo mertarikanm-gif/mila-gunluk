@@ -377,12 +377,17 @@ body.qz-on #bg *{animation-play-state:paused!important}
 .qz-special b{font:700 19px Grandstander,sans-serif}.qz-special span{font-size:14px;opacity:.75}
 .qz-special .main{background:#E8435A;border-color:#B8283D;color:#fff;box-shadow:0 3px 0 #B8283D;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
 .qz-special .main svg{width:52px;height:52px;flex:none}.qz-special .main b{font-size:25px;display:block}.qz-special .main span{opacity:.9}
-.qz-special .y{background:#FFF0C2}.qz-special .h{background:#FFE3E8}.qz-special .k{background:#E6DFF6}.qz-special .r{background:#E4F7E4}
+.qz-special .y{background:#FFF0C2}.qz-special .hd{background:#FFE3E8}.qz-special .k{background:#E6DFF6}.qz-special .r{background:#E4F7E4}
 .qz-lvrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.qz-lvrow .qz-h3{margin:0}
 .qz-seg{display:flex;background:#fff;border:2px solid #F0D6B8;border-radius:16px;padding:3px}
 .qz-seg button{padding:8px 14px;border-radius:12px;font-weight:700;font-size:15px}.qz-seg button.on{background:#3B2430;color:#fff}
 .qz-topics{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .qz-topics button{position:relative}
+.qz-topics button.done{background:#D7F2DA;border-color:#4E9E5E;box-shadow:0 3px 0 #3A7A47}
+.qz-topics button.done b{color:#24603A}
+.qz-topics .ok{position:absolute;bottom:12px;right:12px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:#3A7A47;border-radius:10px;padding:3px 9px}
+.qz-topics button.done .lv{color:#3A7A47}
+.qz-special .main.done{background:#3A7A47;border-color:#24603A;box-shadow:0 3px 0 #24603A}
 .qz-topics .dv{display:inline-block;margin-top:6px;text-decoration:none;font-size:13px;font-weight:700;color:#fff;background:#4E9E5E;border-radius:10px;padding:2px 8px}
 .qz-topics .lv{position:absolute;top:12px;right:14px;font-style:normal;font-size:12px;letter-spacing:2px;color:#A86812}
 .qz-topics em{display:flex;gap:2px;margin-top:6px;min-height:0}.qz-topics em svg{width:20px;height:26px}
@@ -480,6 +485,7 @@ const lvOf=t=>lvMode()==='oto'?(LS.get('mila-quiz-lv',{})[t]||2):({kolay:1,orta:
 const BADGE=[15,40,80];
 const MEDCOL=['#D08A4E','#C9CED6','#F5C542'];
 const medal=(i,on)=>`<svg viewBox="0 0 40 52" class="med${on?'':' off'}"><path d="M10 0h8l4 16h-8zM22 0h8l-4 16h-8z" fill="${on?'#E8435A':'#ddd'}"/><circle cx="20" cy="32" r="16" fill="${on?MEDCOL[i]:'#E8E2DA'}" stroke="${on?'#3B2430':'#cfc6bc'}" stroke-width="2.5"/><path d="M20 23l2.8 6 6.5.6-4.9 4.3 1.4 6.4L20 37l-5.8 3.3 1.4-6.4-4.9-4.3 6.5-.6z" fill="#fff" opacity="${on?.9:.6}"/></svg>`;
+const doneOf=t=>{const x=LS.get('mila-quiz-stats',{})[t];return x&&(x.done||x.n>0)?x:null};
 const medalsOf=t=>{const s=(LS.get('mila-quiz-stats',{})[t]||{}).stars||0;return BADGE.filter(b=>s>=b).length};
 
 /* ---------- state ---------- */
@@ -511,14 +517,14 @@ function home(){
    <div class="qz-subj"><button class="m on"><b>Matematik</b><span>14 konu</span></button>
     <button class="t soon" data-a="soon"><b>Türkçe</b><i>Yakında</i></button><button class="e soon" data-a="soon"><b>İngilizce</b><i>Yakında</i></button></div>
    <div class="qz-special">
-    <button class="main" data-topic="karisik">${STAR}<div><b>Karışık Quiz</b><span>${(()=>{const g=getSess('karisik');return g?`Kaldığın yer: ${g.res.length+1}. soru`:'Her konudan 12 soru'})()}</span></div></button>
+    <button class="main${doneOf('karisik')?' done':''}" data-topic="karisik">${STAR}<div><b>Karışık Quiz</b><span>${(()=>{const g=getSess('karisik');return g?`Kaldığın yer: ${g.res.length+1}. soru`:doneOf('karisik')?'✓ Bitti · tekrar oynayabilirsin':'Her konudan 12 soru'})()}</span></div></button>
     <button class="sp y" data-a="yaris"><b>1 Dakika Yarışı</b><span>Rekorun: ${best}</span></button>
-    <button class="sp h" data-a="hata" ${hata.length||getSess('hata')?'':'disabled'}><b>Hata Defterim</b><span>${getSess('hata')?'Devam ediyor':hata.length?hata.length+' soru':'Boş, harika!'}</span></button>
+    <button class="sp hd" data-a="hata" ${hata.length||getSess('hata')?'':'disabled'}><b>Hata Defterim</b><span>${getSess('hata')?'Devam ediyor':hata.length?hata.length+' soru':'Boş, harika!'}</span></button>
     <button class="sp k" data-a="mama" id="qzMamaT" ${Q.mama.length||getSess('mama')?'':'disabled'}><b>Mama'nın Soruları</b><span>${Q.mama.length?Q.mama.length+' yeni soru':'Yeni soru yok'}</span></button>
     <button class="sp r" data-a="rozet"><b>Rozetlerim</b><span>${Object.keys(TOPICS).reduce((n,t)=>n+medalsOf(t),0)} rozet</span></button>
    </div>
    <div class="qz-lvrow"><p class="qz-h3">Konular</p><div class="qz-seg">${[['oto','Otomatik'],['kolay','Kolay'],['orta','Orta'],['zor','Zor']].map(([k,n])=>`<button data-lv="${k}" class="${mode===k?'on':''}">${n}</button>`).join('')}</div></div>
-   <div class="qz-topics">${Object.entries(TOPICS).filter(([k])=>k!=='karisik').map(([k,t])=>`<button data-topic="${k}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span>${lvStars(k)}${(()=>{const g=getSess(k);return g?`<u class="dv">Devam: ${g.res.length+1}/${g.list.length}</u>`:''})()}<em>${[0,1,2].map(i=>i<medalsOf(k)?medal(i,1):'').join('')}</em></button>`).join('')}</div>
+   <div class="qz-topics">${Object.entries(TOPICS).filter(([k])=>k!=='karisik').map(([k,t])=>{const dn=doneOf(k);return `<button data-topic="${k}" class="${dn?'done':''}">${dn?`<i class="ok">✓ Bitti${dn.bmax?` · ${dn.best}/${dn.bmax}`:''}</i>`:''}<b>${esc(t.n)}</b><span>${esc(t.d)}</span>${lvStars(k)}${(()=>{const g=getSess(k);return g?`<u class="dv">Devam: ${g.res.length+1}/${g.list.length}</u>`:''})()}<em>${[0,1,2].map(i=>i<medalsOf(k)?medal(i,1):'').join('')}</em></button>`}).join('')}</div>
    ${h.length?`<div class="qz-hist"><p class="qz-h3" style="font-size:18px">Son quizlerin</p>${h.map(x=>`<div>${esc(x.date)} · ${esc(x.topic)} · ${x.stars} / ${x.max} yıldız</div>`).join('')}</div>`:''}
   </div>`;
   if(!Q.mamaLoading){Q.mamaLoading=true;loadMama().then(()=>{Q.mamaLoading=false;const b=Q.root.querySelector('#qzMamaT');if(b){b.disabled=!Q.mama.length&&!getSess('mama');b.querySelector('span').textContent=Q.mama.length?Q.mama.length+' yeni soru':(fbUser()?'Yeni soru yok':'Mesajlara giriş yapılmamış')}})}
@@ -719,7 +725,7 @@ function end(){
   const d=new Date();const h=hist();h.push({date:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,topic:TNAME(),stars:Q.stars,max});saveHist(h);
   let lvMsg='',badge=null;
   const tkey=Q.mode==='daily'?'karisik':Q.topic;
-  if(TOPICS[tkey]){const S=LS.get('mila-quiz-stats',{});const before=medalsOf(tkey);S[tkey]=S[tkey]||{stars:0,n:0};S[tkey].stars+=Q.stars;S[tkey].n++;LS.set('mila-quiz-stats',S);const after=medalsOf(tkey);if(after>before)badge=after-1;
+  if(TOPICS[tkey]){const S=LS.get('mila-quiz-stats',{});const before=medalsOf(tkey);S[tkey]=S[tkey]||{stars:0,n:0};S[tkey].stars+=Q.stars;S[tkey].n++;if(Q.mode==='topic'&&(!S[tkey].bmax||Q.stars/max>=(S[tkey].best||0)/S[tkey].bmax)){S[tkey].best=Q.stars;S[tkey].bmax=max}S[tkey].done=1;LS.set('mila-quiz-stats',S);const after=medalsOf(tkey);if(after>before)badge=after-1;
     if(lvMode()==='oto'&&Q.mode==='topic'){const L=LS.get('mila-quiz-lv',{});const cur=L[tkey]||2;let nl=cur;if(pct>=.85&&cur<3)nl=cur+1;else if(pct<.5&&cur>1)nl=cur-1;if(nl!==cur){L[tkey]=nl;LS.set('mila-quiz-lv',L);lvMsg=nl>cur?'Bir sonraki sefer sorular biraz daha zor olacak!':'Bir sonraki sefer biraz daha kolay sorularla devam edeceğiz.'}}}
   dropSess(sessKey());
   if(Q.mode==='daily'){const f=Q.cb||window.MilaQuiz.onDaily;if(f)try{f(Q.stars,max)}catch(e){}Q.cb=null}
