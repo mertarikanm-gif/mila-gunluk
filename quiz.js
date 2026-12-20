@@ -442,6 +442,18 @@ body.qz-on #bg *{animation-play-state:paused!important}
 .qz-write canvas{width:min(460px,52vw);height:190px;background:#FFFDF8;border:3px dashed #3D8BC8;border-radius:20px;touch-action:none}
 .qz-write .row{display:flex;gap:10px}
 .qz-write .row button{padding:12px 22px;border-radius:16px;background:#FFF0DC;border:2px solid #F0D6B8;font:700 20px Grandstander,sans-serif}
+.qz-ring{position:fixed;left:0;top:0;z-index:400;border:2.5px solid #3B2430;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 2px rgba(255,255,255,.8);pointer-events:none;display:none}
+.qz .tl{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:16px;background:#FFF0DC;border:2px solid #F0D6B8;font:700 17px Grandstander,sans-serif}
+.qz .tl svg{width:22px;height:22px}.qz .tl.on{background:#3B2430;color:#fff;border-color:#3B2430}
+.qz .ersz{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid #F0D6B8;border-radius:16px;padding:6px 12px}
+.qz .ersz[hidden]{display:inline-flex!important;visibility:hidden}
+.qz .ersz i{display:block;border-radius:50%;border:2px solid #3B2430}.qz .ersz .s{width:8px;height:8px}.qz .ersz .l{width:24px;height:24px}
+.qz .ersz input{width:130px;accent-color:#3B2430;touch-action:auto}
+canvas.erasing{cursor:none}
+.qz-write .row{flex-wrap:wrap;justify-content:center}
+.qz-scr-bar{flex-wrap:wrap;align-items:center;max-width:calc(100% - 160px);justify-content:flex-end}
+.qz-scr-bar .c.on{box-shadow:0 0 0 3px #3B2430}
+.qz-scr-bar .tl{padding:8px 12px;font-size:15px}
 .qz-write .row .go{background:#4E9E5E;color:#fff;border-color:#3A7A47}
 .qz-end .newbadge{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 10px;font:700 24px Grandstander,sans-serif;color:#A86812}
 .qz-end .newbadge svg{width:64px;height:84px;animation:qzpop .6s both}
@@ -462,6 +474,7 @@ const STAR='<svg viewBox="0 0 32 32"><path d="M16 2l4.2 9.3 10.1.9-7.6 6.7 2.3 9
 const ICO={
  speak:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12v8h5l7 6V6l-7 6z" fill="currentColor"/><path d="M22 11a7 7 0 0 1 0 10M25 7a12 12 0 0 1 0 18"/></svg>',
  pen:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26l2-7L21 6l5 5L13 24z"/><path d="M18 9l5 5"/></svg>',
+ eraser:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M19 5l9 9-12 12H9l-5-5z"/><path d="M13 11l9 9"/><path d="M16 26h12"/></svg>',
  mic:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><rect x="11" y="4" width="10" height="17" rx="5" fill="currentColor"/><path d="M7 15a9 9 0 0 0 18 0M16 24v4"/></svg>'
 };
 
@@ -537,7 +550,7 @@ function startMama(){if(resume('mama'))return;if(!Q.mama.length)return;startList
 function header(rv){return `<div class="qz-top"><button class="qz-x" data-a="home" aria-label="Geri">‹</button><div class="qz-prog">${Q.list.map((_,i)=>`<i ${i<=Q.res.length?`data-rv="${i}"`:''} class="${i<Q.res.length?(Q.res[i]===2?'ok':Q.res[i]===1?'half':'bad'):i===Q.res.length&&rv==null?'cur':''}${rv===i?' view':''}${i===Q.res.length&&rv!=null?' cur2':''}"></i>`).join('')}</div><div class="qz-stars">${STAR}${Q.stars}</div><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>`}
 function padHtml(){return `<div class="qz-padwrap"><div class="qz-disp" id="qzDisp">?</div><div id="qzInput"></div></div><div class="qz-heard" id="qzHeard"></div>`}
 function keypad(){return `<div class="qz-pad">${[1,2,3].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="back">⌫</button>${[4,5,6].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="go" data-k="go">Tamam</button>${[7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}${SR&&!micOff()?`<button class="mic" data-k="mic" aria-label="Sesle cevapla">${ICO.mic}</button>`:'<span></span>'}<button data-k="0">0</button><button class="wr" data-k="write" aria-label="Elle yaz">${ICO.pen}</button></div>`}
-function writePad(){return `<div class="qz-write"><canvas id="qzWc"></canvas><div class="row"><button data-k="wclear">Sil</button><button data-k="wpad">Tuşlar</button><button class="go" data-k="go">Tamam</button></div></div>`}
+function writePad(){return `<div class="qz-write"><canvas id="qzWc"></canvas><div class="row">${toolRow('wt')}<button data-k="wclear">Hepsini sil</button><button data-k="wpad">Tuşlar</button><button class="go" data-k="go">Tamam</button></div></div>`}
 function setInput(){const box=$('#qzInput');if(!box)return;const w=LS.get('mila-quiz-write',false);box.innerHTML=w?writePad():keypad();
   $('#qzHeard').textContent=w?'Cevabı parmağınla kutuya yaz.':(SR&&!micOff()?'Kırmızı mikrofona basıp cevabı söyleyebilirsin.':'');if(w)setupWrite()}
 function show(){
@@ -625,7 +638,7 @@ function drawTray(){const tr=$('#qzTray');tr.innerHTML='<span class="lbl">Kumbar
 function padKey(k,btn){
   const d=$('#qzDisp');
   if(k==='back'){Q.val=Q.val.slice(0,-1)}
-  else if(k==='go'){if(Q.val!=='')answer(+Q.val,null);return}
+  else if(k==='go'){if(Q.val!==''){if(LS.get('mila-quiz-write',false)&&WR.cands.length){const q=Q.list[Q.i];Q.val=writeResolve(q.answer);const d=$('#qzDisp');if(d)d.textContent=Q.val}answer(+Q.val,null)}return}
   else if(k==='mic'){listen(btn);return}
   else if(k==='write'){LS.set('mila-quiz-write',true);setInput();return}
   else if(k==='wpad'){LS.set('mila-quiz-write',false);setInput();return}
@@ -781,17 +794,52 @@ function setupClock(){const box=$('#qzClock');let drag=null;
   box.addEventListener('pointermove',move);['pointerup','pointercancel'].forEach(ev=>box.addEventListener(ev,()=>{drag=null}));}
 
 /* ---------- elle yazma (rakam tanıma, $P) ---------- */
-const WR={strokes:[],cur:null,cv:null,x:null};
-function setupWrite(){const cv=$('#qzWc');if(!cv)return;const r=cv.getBoundingClientRect();const k=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);const x=cv.getContext('2d');x.lineCap='round';x.lineJoin='round';x.lineWidth=9*k;x.strokeStyle='#3B2430';WR.cv=cv;WR.x=x;WR.strokes=[];
+/* ---------- çizim alanı: kalem + ayarlı silgi ---------- */
+function eraseStrokes(strokes,x,y,r){const out=[];const r2=r*r;
+  for(const s of strokes){const pts=[];for(let i=0;i<s.p.length;i++){const p=s.p[i];if(i){const q=s.p[i-1];const d=Math.hypot(p[0]-q[0],p[1]-q[1]);const n=Math.floor(d/(r/2));for(let k=1;k<=n;k++)pts.push([q[0]+(p[0]-q[0])*k/(n+1),q[1]+(p[1]-q[1])*k/(n+1)])}pts.push(p)}
+    let seg=[];for(const p of pts){if((p[0]-x)**2+(p[1]-y)**2<=r2){if(seg.length)out.push({c:s.c,w:s.w,p:seg});seg=[]}else seg.push(p)}if(seg.length)out.push({c:s.c,w:s.w,p:seg})}
+  return out}
+let RING=null;
+function ringAt(cx,cy,d){if(!RING){RING=document.createElement('div');RING.className='qz-ring';document.body.appendChild(RING)}RING.style.width=RING.style.height=d+'px';RING.style.transform=`translate(${cx-d/2}px,${cy-d/2}px)`;RING.style.display='block';clearTimeout(ringAt.t)}
+function ringHide(ms){clearTimeout(ringAt.t);ringAt.t=setTimeout(()=>{if(RING)RING.style.display='none'},ms||0)}
+function mkPad(cv,o){const r=cv.getBoundingClientRect();const k=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*k));cv.height=Math.max(1,Math.round(r.height*k));
+  const P={cv,x:cv.getContext('2d'),strokes:[],cur:null,mode:'pen',er:o.er||18,color:o.color,w:o.width};
+  const sc=()=>cv.width/cv.getBoundingClientRect().width;
+  P.redraw=()=>{const x=P.x;x.clearRect(0,0,cv.width,cv.height);x.lineCap='round';x.lineJoin='round';for(const s of P.strokes){x.strokeStyle=s.c;x.lineWidth=s.w;x.beginPath();s.p.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(s.p.length===1)x.lineTo(s.p[0][0]+.1,s.p[0][1]);x.stroke()}};
+  P.clear=()=>{P.strokes=[];P.redraw();o.onChange&&o.onChange()};
   const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
-  cv.addEventListener('pointerdown',e=>{if(Q.locked)return;cv.setPointerCapture(e.pointerId);const p=pos(e);WR.cur=[p];x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]);x.stroke();clearTimeout(WR.t)});
-  cv.addEventListener('pointermove',e=>{if(!WR.cur)return;const p=pos(e);WR.cur.push(p);x.lineTo(p[0],p[1]);x.stroke()});
-  const up=()=>{if(!WR.cur)return;WR.strokes.push(WR.cur);WR.cur=null;clearTimeout(WR.t);WR.t=setTimeout(recog,350)};
-  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
-function clearWrite(){if(WR.x&&WR.cv&&document.body.contains(WR.cv)){WR.x.clearRect(0,0,WR.cv.width,WR.cv.height);WR.strokes=[]}}
-function recog(){const s=WR.strokes;if(!s.length)return;const bb=s.map(st=>{const xs=st.map(p=>p[0]);return{st,a:Math.min(...xs),b:Math.max(...xs)}}).sort((p,q)=>p.a-q.a);
-  const groups=[];bb.forEach(o=>{const g=groups[groups.length-1];if(g&&o.a<g.b-Math.min(8,(o.b-o.a)*.2)+2){g.s.push(o.st);g.b=Math.max(g.b,o.b)}else groups.push({s:[o.st],a:o.a,b:o.b})});
-  const digits=groups.slice(0,3).map(g=>classify(g.s));Q.val=digits.join('');const d=$('#qzDisp');if(d){d.className='qz-disp';d.textContent=Q.val||'?'}}
+  const er=e=>{const p=pos(e);const n=P.strokes.length;P.strokes=eraseStrokes(P.strokes,p[0],p[1],P.er*sc());P.redraw();ringAt(e.clientX,e.clientY,P.er*2);return n};
+  let down=false;
+  cv.addEventListener('pointerdown',e=>{if(o.blocked&&o.blocked())return;down=true;cv.setPointerCapture(e.pointerId);
+    if(P.mode==='erase'){er(e);return}
+    const p=pos(e);P.cur={c:P.color,w:P.w*k,p:[p]};P.strokes.push(P.cur);const x=P.x;x.lineCap='round';x.strokeStyle=P.cur.c;x.lineWidth=P.cur.w;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]);x.stroke();o.onStart&&o.onStart()});
+  cv.addEventListener('pointermove',e=>{if(P.mode==='erase'){if(down)er(e);else if(e.pointerType==='mouse')ringAt(e.clientX,e.clientY,P.er*2);return}
+    if(!down||!P.cur)return;const p=pos(e),q=P.cur.p[P.cur.p.length-1];P.cur.p.push(p);const x=P.x;x.strokeStyle=P.cur.c;x.lineWidth=P.cur.w;x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(p[0],p[1]);x.stroke()});
+  const up=()=>{if(!down)return;down=false;P.cur=null;if(P.mode==='erase')ringHide(350);o.onChange&&o.onChange()};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(P.mode==='erase'&&!down)ringHide(0)});
+  P.setMode=m=>{P.mode=m;cv.classList.toggle('erasing',m==='erase')};
+  P.setEr=v=>{P.er=v;const b=cv.getBoundingClientRect();ringAt(b.left+b.width/2,b.top+b.height/2,v*2);ringHide(700)};
+  return P}
+const toolRow=(pre)=>`<button data-${pre}="pen" class="tl on">${ICO.pen}<span>Kalem</span></button><button data-${pre}="erase" class="tl">${ICO.eraser}<span>Silgi</span></button><label class="ersz" hidden><i class="s"></i><input type="range" min="6" max="40" step="1" value="18" data-${pre}sz><i class="l"></i></label>`;
+const WR={P:null,cands:[]};
+function setupWrite(){const cv=$('#qzWc');if(!cv)return;WR.cands=[];
+  WR.P=mkPad(cv,{color:'#3B2430',width:9,er:18,blocked:()=>Q.locked,onStart:()=>clearTimeout(WR.t),onChange:()=>{clearTimeout(WR.t);WR.t=setTimeout(recog,350)}});
+  const box=cv.closest('.qz-write');
+  box.addEventListener('click',e=>{const t=e.target.closest('[data-wt]');if(!t)return;e.stopPropagation();WR.P.setMode(t.dataset.wt);box.querySelectorAll('[data-wt]').forEach(b=>b.classList.toggle('on',b===t));box.querySelector('.ersz').hidden=t.dataset.wt!=='erase'});
+  box.querySelector('[data-wtsz]').addEventListener('input',e=>WR.P.setEr(+e.target.value))}
+function clearWrite(){if(WR.P&&document.body.contains(WR.P.cv)){WR.P.strokes=[];WR.P.redraw();WR.cands=[]}}
+function recog(){const P=WR.P;if(!P)return;const s=P.strokes.map(x=>x.p).filter(p=>p.length);const d=$('#qzDisp');if(!s.length){Q.val='';WR.cands=[];if(d){d.className='qz-disp';d.textContent='?'}return}
+  const k=P.cv.width/P.cv.getBoundingClientRect().width;
+  const bb=s.map(st=>{const xs=st.map(p=>p[0]);return{st,a:Math.min(...xs),b:Math.max(...xs)}}).sort((p,q)=>p.a-q.a);
+  const groups=[];bb.forEach(o=>{const g=groups[groups.length-1];if(g){const ov=Math.min(g.b,o.b)-Math.max(g.a,o.a);const mw=Math.max(Math.min(g.b-g.a,o.b-o.a),14*k);const oc=(o.a+o.b)/2,gc=(g.a+g.b)/2,pad=2*k;if(ov>.35*mw||(oc>=g.a-pad&&oc<=g.b+pad&&(o.b-o.a)<(g.b-g.a)*1.2)||(gc>=o.a-pad&&gc<=o.b+pad&&(g.b-g.a)<(o.b-o.a)*1.2)){g.s.push(o.st);g.a=Math.min(g.a,o.a);g.b=Math.max(g.b,o.b);return}}groups.push({s:[o.st],a:o.a,b:o.b})});
+  {const ext=g=>{let y0=1e9,y1=-1e9;g.s.forEach(st=>st.forEach(p=>{if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}));return y1-y0};
+   const H=Math.max(...groups.map(ext));let again=true;
+   while(again&&groups.length>1){again=false;for(let i=0;i<groups.length;i++){const g=groups[i];if(ext(g)<H*.38&&(g.b-g.a)<H*.5){let bj=-1,bd=1e9;groups.forEach((h,j)=>{if(j===i)return;const d=Math.max(0,h.a-g.b,g.a-h.b);if(d<bd){bd=d;bj=j}});
+     if(bj>=0&&bd<H*.6){const h=groups[bj];h.s.push(...g.s);h.a=Math.min(h.a,g.a);h.b=Math.max(h.b,g.b);groups.splice(i,1);again=true;break}}}}}
+  WR.cands=groups.slice(0,3).map(g=>classifyAll(g.s));Q.val=WR.cands.map(c=>c[0].d).join('');if(d){d.className='qz-disp';d.textContent=Q.val||'?'}}
+/* tanıma kararsızsa (ikinci aday çok yakınsa) doğru cevabı da kabul et */
+function writeResolve(ans){if(!WR.cands.length)return Q.val;const A=String(ans);if(Q.val===A||A.length!==WR.cands.length)return Q.val;
+  const ok=WR.cands.every((c,i)=>c.some(x=>x.d===A[i]&&x.v<=c[0].v*1.22));return ok?A:Q.val}
 function dRes(pts,n){const I=pts.reduce((L,p,i)=>i&&pts[i-1].s===p.s?L+Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y):L,0)/(n-1);if(!I)return Array.from({length:n},()=>({...pts[0]}));let D=0;const out=[pts[0]];const P=pts.slice();
   for(let i=1;i<P.length;i++){if(P[i].s!==P[i-1].s)continue;const d=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);if(D+d>=I){const t=(I-D)/d;const q={x:P[i-1].x+t*(P[i].x-P[i-1].x),y:P[i-1].y+t*(P[i].y-P[i-1].y),s:P[i].s};out.push(q);P.splice(i,0,q);D=0}else D+=d}
   while(out.length<n)out.push({...P[P.length-1]});return out.slice(0,n)}
@@ -814,7 +862,8 @@ const TPL=[
  ['8',[Array.from({length:41},(_,i)=>{const t=i/40*2*Math.PI;return[30+26*Math.sin(2*t),50-48*Math.cos(t)]})]],['8',[arc(30,25,21,24,0,360),arc(30,74,27,26,0,360)]],
  ['9',[arc(30,27,25,25,0,-360).concat([[55,27],[52,100]])]],['9',[arc(30,27,25,25,0,-360).concat([[55,30],[40,80],[25,100]])]],['9',[arc(30,27,25,25,0,-360),[[55,10],[55,100]]]]
 ].map(([d,s])=>({d,p:dNorm(s)}));
-function classify(strokes){const p=dNorm(strokes);let best=1e9,d='?';TPL.forEach(t=>{const v=pDist(p,t.p);if(v<best){best=v;d=t.d}});return d}
+function classifyAll(strokes){const p=dNorm(strokes);const best={};TPL.forEach(t=>{const v=pDist(p,t.p);if(best[t.d]==null||v<best[t.d])best[t.d]=v});return Object.entries(best).map(([d,v])=>({d,v})).sort((a,b)=>a.v-b.v).slice(0,3)}
+function classify(strokes){return classifyAll(strokes)[0].d}
 
 /* ---------- matching ---------- */
 const LCOL=['#E8435A','#3D8BC8','#4E9E5E','#8E5CD9','#F2A33A'];
@@ -835,17 +884,15 @@ function setupMatch(){const m=$('#qzMatch');let drag=null;
 let SC=null;
 function toggleScratch(){if(SC){stopScratch();return}
   const card=$('#qzCard');if(!card)return;const cv=document.createElement('canvas');cv.className='qz-scratch';card.appendChild(cv);
-  const r=cv.getBoundingClientRect();const k=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);
-  const x=cv.getContext('2d');x.lineCap='round';x.lineJoin='round';x.lineWidth=5*k;x.strokeStyle='#3D8BC8';
-  const bar=document.createElement('div');bar.className='qz-scr-bar';bar.innerHTML=['#3D8BC8','#E8435A','#3B2430'].map(c=>`<button class="c" data-sc="${c}" style="background:${c}"></button>`).join('')+'<button data-sc="clear">Sil</button><button data-sc="done">Bitti</button>';card.appendChild(bar);
-  bar.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;e.stopPropagation();const v=b.dataset.sc;if(v==='clear')x.clearRect(0,0,cv.width,cv.height);else if(v==='done')stopScratch();else x.strokeStyle=v});
-  let down=false;const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
-  cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);const p=pos(e);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]);x.stroke()});
-  cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);x.lineTo(p[0],p[1]);x.stroke()});
-  ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{down=false}));
+  const P=mkPad(cv,{color:'#3D8BC8',width:5,er:22});
+  const bar=document.createElement('div');bar.className='qz-scr-bar';bar.innerHTML=['#3D8BC8','#E8435A','#3B2430'].map((c,i)=>`<button class="c${i===0?' on':''}" data-sc="${c}" style="background:${c}"></button>`).join('')+toolRow('st')+'<button data-sc="clear">Hepsini sil</button><button data-sc="done">Bitti</button>';card.appendChild(bar);
+  bar.querySelector('.ersz').querySelector('input').value=22;
+  bar.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('[data-st]');if(t){P.setMode(t.dataset.st);bar.querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b===t));bar.querySelector('.ersz').hidden=t.dataset.st!=='erase';return}
+    const b=e.target.closest('[data-sc]');if(!b)return;const v=b.dataset.sc;if(v==='clear')P.clear();else if(v==='done')stopScratch();else{P.color=v;P.setMode('pen');bar.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x.dataset.st==='pen'));bar.querySelector('.ersz').hidden=true;bar.querySelectorAll('.c').forEach(x=>x.classList.toggle('on',x===b))}});
+  bar.querySelector('[data-stsz]').addEventListener('input',e=>P.setEr(+e.target.value));
   SC={cv,bar};const t=Q.root.querySelector('[data-a="scratch"]');if(t)t.classList.add('on');
 }
-function stopScratch(){if(!SC)return;SC.cv.remove();SC.bar.remove();SC=null;const t=Q.root&&Q.root.querySelector('[data-a="scratch"]');if(t)t.classList.remove('on')}
+function stopScratch(){ringHide(0);if(!SC)return;SC.cv.remove();SC.bar.remove();SC=null;const t=Q.root&&Q.root.querySelector('[data-a="scratch"]');if(t)t.classList.remove('on')}
 
 /* ---------- public ---------- */
 function qzEvt(d){try{window.dispatchEvent(new CustomEvent('mila-quiz',{detail:d}))}catch(e){}}
