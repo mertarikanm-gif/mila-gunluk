@@ -463,6 +463,10 @@ canvas.erasing{cursor:none}
 .qz-roz .rz{background:#fff;border:2px solid #F0D6B8;border-radius:20px;padding:14px;text-align:center}
 .qz-roz .rz b{font:700 19px Grandstander,sans-serif}.qz-roz .meds{display:flex;justify-content:center;gap:6px;margin:8px 0}.qz-roz .meds svg{width:40px;height:52px}.qz-roz span{font-size:14px;opacity:.75}
 .med.off{opacity:.3}
+.med.m2{transform:scale(1.12);filter:drop-shadow(0 0 3px rgba(255,200,0,.9)) drop-shadow(0 0 7px rgba(255,215,60,.6))}
+.med.m2 .spk{animation:qzspk 1.6s ease-in-out infinite}
+@keyframes qzspk{0%,100%{opacity:.2}50%{opacity:1}}
+.med.m0{filter:saturate(.85)}
 .qz-yaris .ybar{height:16px;border-radius:8px;background:#F0D6B8;overflow:hidden}.qz-yaris .ybar i{display:block;height:100%;width:100%;background:#4E9E5E;transition:width 1s linear}
 .qz-yaris .yt{text-align:center;font:700 26px Grandstander,sans-serif;margin-top:8px;color:#A86812}
 .qz-yaris .qz-q.big{margin:10px 0 20px}
@@ -496,7 +500,18 @@ const lvMode=()=>LS.get('mila-quiz-lvmode','oto');
 const lvOf=t=>lvMode()==='oto'?(LS.get('mila-quiz-lv',{})[t]||2):({kolay:1,orta:2,zor:3}[lvMode()]||2);
 const BADGE=[15,40,80];
 const MEDCOL=['#D08A4E','#C9CED6','#F5C542'];
-const medal=(i,on)=>`<svg viewBox="0 0 40 52" class="med${on?'':' off'}"><path d="M10 0h8l4 16h-8zM22 0h8l-4 16h-8z" fill="${on?'#E8435A':'#ddd'}"/><circle cx="20" cy="32" r="16" fill="${on?MEDCOL[i]:'#E8E2DA'}" stroke="${on?'#3B2430':'#cfc6bc'}" stroke-width="2.5"/><path d="M20 23l2.8 6 6.5.6-4.9 4.3 1.4 6.4L20 37l-5.8 3.3 1.4-6.4-4.9-4.3 6.5-.6z" fill="#fff" opacity="${on?.9:.6}"/></svg>`;
+const MEDDEF=[
+ {g:['#E6A57A','#B8693A','#7A3E1C'],st:'#5A2C12',rib:'#9C5A2E',star:'#F3C9A8',t:'3'},
+ {g:['#FFFFFF','#C9D3DE','#7E8C9C'],st:'#4A5868',rib:'#5B7BA6',star:'#FFFFFF',t:'2'},
+ {g:['#FFFBD0','#FFD43B','#E89B00'],st:'#9A6200',rib:'#E8435A',star:'#FFFFFF',t:'1'}];
+const medal=(i,on)=>{if(!on)return `<svg viewBox="0 0 40 52" class="med off"><path d="M10 0h8l4 16h-8zM22 0h8l-4 16h-8z" fill="#ddd"/><circle cx="20" cy="32" r="16" fill="#E8E2DA" stroke="#cfc6bc" stroke-width="2.5"/><path d="M20 23l2.8 6 6.5.6-4.9 4.3 1.4 6.4L20 37l-5.8 3.3 1.4-6.4-4.9-4.3 6.5-.6z" fill="#fff" opacity=".6"/></svg>`;
+  const d=MEDDEF[i],id='mg'+i;const gold=i===2;
+  return `<svg viewBox="0 0 40 52" class="med m${i}"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${d.g[0]}"/><stop offset=".55" stop-color="${d.g[1]}"/><stop offset="1" stop-color="${d.g[2]}"/></radialGradient></defs>
+  <path d="M10 0h8l4 16h-8zM22 0h8l-4 16h-8z" fill="${d.rib}"/><path d="M14 0h2l4 16h-2z" fill="#fff" opacity=".35"/>
+  <circle cx="20" cy="32" r="16" fill="url(#${id})" stroke="${d.st}" stroke-width="2"/><circle cx="20" cy="32" r="12.5" fill="none" stroke="${d.st}" stroke-width="1" opacity=".45"/>
+  <path d="M20 23l2.8 6 6.5.6-4.9 4.3 1.4 6.4L20 37l-5.8 3.3 1.4-6.4-4.9-4.3 6.5-.6z" fill="${d.star}" opacity=".95"/>
+  <ellipse cx="14" cy="25" rx="5" ry="2.6" fill="#fff" opacity="${gold?.85:.5}" transform="rotate(-35 14 25)"/>
+  ${gold?'<g class="spk" fill="#fff"><path d="M33 19l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/><path d="M6 40l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></g>':''}</svg>`};
 const doneOf=t=>{const x=LS.get('mila-quiz-stats',{})[t];return x&&(x.done||x.n>0)?x:null};
 const medalsOf=t=>{const s=(LS.get('mila-quiz-stats',{})[t]||{}).stars||0;return BADGE.filter(b=>s>=b).length};
 
@@ -753,10 +768,17 @@ function end(){
    ${Q.mode==='daily'?'<p class="lvmsg">Günün 5 sorusu listende işaretlendi!</p>':''}
    ${wrong.length?`<div class="rev"><p class="qz-h3" style="font-size:20px">Bir daha bakalım${Q.mode==='hata'||Q.mode==='mama'?'':' (hata defterine eklendi)'}:</p>${wrong.map(x=>`<div>${esc(x.q.text)} → <b>${esc(ansText(x.q))}</b></div>`).join('')}</div>`:''}
    <div class="btns">${Q.mode==='daily'?'<button class="p" data-a="done">Listeye dön</button>':`<button class="p" data-a="again">Tekrar oyna</button>`}<button data-a="home">Başka konu seç</button>${canSend?'<button class="m" data-a="tomama">Mama\'ya gönder</button>':''}</div></div></div>`;
-  confetti(badge!=null?60:40);speak(n>=4?'Muhteşemsin Mila! '+Q.stars+' yıldız topladın.':'Bravo! '+Q.stars+' yıldız topladın.');
+  confetti(badge!=null?60:40);
+  const tn=TNAME();const done=Q.mode==='topic'||Q.mode==='daily'?`Bravo Mila! ${Q.mode==='daily'?'Günün sorularını':tn+' konusunu'} bitirdin! `:'Bravo Mila! ';
+  const extra=badge!=null?`Yeni bir ${['bronz','gümüş','altın'][badge]} rozet kazandın! `:'';
+  fanfare(badge!=null);setTimeout(()=>speak(done+(n>=4?'Muhteşemsin! ':'')+(Q.stars?Q.stars+' yıldız topladın. ':'Bir dahaki sefere daha çok yıldız toplarız. ')+extra),900);
 }
 async function sendMama(btn){if(!(window.MKChat&&MKChat.send))return;btn.disabled=true;btn.textContent='Gönderiliyor…';try{await MKChat.send(Q.lastSum);btn.textContent='Gönderildi ✓'}catch(e){btn.textContent='Gönderilemedi';btn.disabled=false}}
 function autoMama(){try{if(window.MKChat&&MKChat.send)MKChat.send(Q.lastSum)}catch(e){}}
+let AC=null;
+function fanfare(big){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02;
+  const notes=big?[523.25,659.25,783.99,1046.5,783.99,1046.5]:[523.25,659.25,783.99,1046.5];const dur=big?[.12,.12,.12,.22,.12,.45]:[.13,.13,.13,.45];let t=t0;
+  notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur[i]+.15);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur[i]+.2);t+=dur[i]})}catch(e){}}
 function confetti(n){const cols=['#E8435A','#FFC531','#4E9E5E','#3D8BC8','#8E5CD9'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='qz-conf';c.style.left=(30+Math.random()*40)+'vw';c.style.top='40vh';c.style.background=cols[i%5];c.style.borderRadius=i%2?'50%':'3px';c.style.setProperty('--dx',(Math.random()*60-30)+'vw');c.style.setProperty('--dy',(Math.random()*-40-10)+'vh');c.style.setProperty('--r',(Math.random()*720)+'deg');document.body.appendChild(c);setTimeout(()=>c.remove(),1700)}}
 
 /* ---------- rozetler ---------- */
