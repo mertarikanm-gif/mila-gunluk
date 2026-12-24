@@ -1,5 +1,5 @@
 /* Mila Quiz — ek içerik: İngilizce soruları ve çok adımlı problemler.
-   Seviye: 1 ısınma, 2 zor, 3 çok zor. Problemlerde çarpma ve bölme yok. quiz.js'ten önce yüklenir. */
+   Seviye: 1 kolay, 2 orta, 3 zor, 4 çok zor. Problemlerde çarpma ve bölme yok. quiz.js'ten önce yüklenir. */
 (function(){
 'use strict';
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -33,6 +33,18 @@ const PROB={
  ()=>{const k=R(2,5),a=R(180,260),b=R(80,140);return{t:`${k} katlı bir okulda ${a} öğrenci var. ${b} tanesi kız. Okulda kaç erkek öğrenci var?`,ans:a-b,h:'Kat sayısı bu soruda işe yarıyor mu?',w:`Kat sayısı gerekmez. ${a} − ${b} = ${a-b}`}},
  ()=>{const n=R(6,15);return{t:`Düz bir yolun kenarına yan yana ${n} ağaç dikildi. Yan yana duran her iki ağacın arasına bir çiçek dikildi. Kaç çiçek dikildi?`,ans:n-1,h:'Çizerek dene, boşlukları say.',w:`${n} ağacın arasında ${n-1} boşluk var.`}},
  ()=>{const b=R(20,40),d=R(6,20);return{t:`İki kutuda toplam ${b+b+d} düğme var. Birinci kutuda ${b+d} düğme var. Birinci kutuda, ikinciden kaç düğme fazla var?`,ans:d,h:'Önce ikinci kutuda kaç düğme olduğunu bul.',w:`İkinci kutu: ${b+b+d} − ${b+d} = ${b}. Fark: ${b+d} − ${b} = ${d}`}}
+],
+4:[
+ ()=>{const a=R(40,60),b=R(8,15),c=R(10,20),d=R(12,25);return{t:`Trende ${a} yolcu vardı. İlk durakta ${b} kişi indi, ${c} kişi bindi. İkinci durakta ${d} kişi indi. Trende kaç yolcu kaldı?`,ans:a-b+c-d,h:'Durak durak ilerle. Her durakta yeni sayıyı bul.',w:`${a} − ${b} + ${c} = ${a-b+c}, ${a-b+c} − ${d} = ${a-b+c-d}`}},
+ ()=>{const a=R(20,40),b=R(8,20),c=R(5,15);return{t:`Ece'nin ${a} çıkartması var. Can'ın çıkartmaları Ece'ninkilerden ${b} fazla. Su'nun çıkartmaları Can'ınkilerden ${c} az. Üçünün toplam kaç çıkartması var?`,ans:a+a+b+a+b-c,h:'Önce Can\'ın, sonra Su\'nun çıkartmalarını bul. En sonda topla.',w:`Can: ${a} + ${b} = ${a+b}. Su: ${a+b} − ${c} = ${a+b-c}. Toplam: ${a} + ${a+b} + ${a+b-c} = ${a+a+b+a+b-c}`}},
+ ()=>{const a=R(12,30),b=R(3,9);return{t:`Zeynep pazartesi ${a} sayfa okudu. Salı ve çarşamba, her gün bir önceki günden ${b} sayfa fazla okudu. Üç günde toplam kaç sayfa okudu?`,ans:a+a+b+a+b+b,h:'Önce salı, sonra çarşamba kaç sayfa okuduğunu bul.',w:`Salı: ${a} + ${b} = ${a+b}. Çarşamba: ${a+b} + ${b} = ${a+b+b}. Toplam: ${a} + ${a+b} + ${a+b+b} = ${a+a+b+a+b+b}`}},
+ ()=>{const k=R(6,20),f=R(2,10);return{t:`İki sayının toplamı ${k+k+f}. Büyük sayı, küçük sayıdan ${f} fazla. Büyük sayı kaçtır?`,ans:k+f,h:'Bir sayı dene, toplamı tutuyor mu bak.',w:`Küçük ${k}, büyük ${k+f}. ${k} + ${k+f} = ${k+k+f}`}},
+ ()=>{const a=R(75,110),b=R(60,95),c=R(70,100);return{t:`200 liram var. ${a} liralık bir oyun, ${b} liralık bir kitap ve ${c} liralık bir top almak istiyorum. Kaç liraya daha ihtiyacım var?`,ans:a+b+c-200,h:'Önce üçünün toplam fiyatını bul.',w:`${a} + ${b} + ${c} = ${a+b+c}, ${a+b+c} − 200 = ${a+b+c-200}`}},
+ ()=>{const o=R(1,4),f=R(1,9-o);return{t:`İki basamaklı bir sayı düşün. Onlar basamağındaki rakam, birler basamağındakinden ${f} fazla. Rakamlarının toplamı ${o+o+f}. Bu sayı kaçtır?`,ans:(o+f)*10+o,h:'Önce rakamları bul: toplamı ve farkı tutan iki rakam ara.',w:`Rakamlar ${o+f} ve ${o}: ${o+f} + ${o} = ${o+o+f}. Sayı ${(o+f)*10+o}`}},
+ ()=>{const a=R(20,45),b=R(10,30),c=R(12,28),k=R(30,45),x=k+c-b+a;return{t:`Kumbaramdan ${a} lira harcadım. Sonra kumbarama ${b} lira koydum, ardından ${c} lira daha harcadım. Şimdi ${k} liram var. Başta kaç liram vardı?`,ans:x,h:'Sondan başa git: harcananı geri ekle, konulanı çıkar.',w:`${k} + ${c} = ${k+c}, ${k+c} − ${b} = ${k+c-b}, ${k+c-b} + ${a} = ${x}`}},
+ ()=>{const u=R(5,9),k=R(1,3);return{t:`Bir salyangoz duvara tırmanıyor. Her gündüz ${u} metre çıkıyor, her gece ${k} metre geri kayıyor. Üçüncü günün akşamı, gece olmadan, kaç metre yüksektedir?`,ans:u-k+u-k+u,h:'Gün gün yaz. Üçüncü gece henüz kaymadı.',w:`${u} − ${k} + ${u} − ${k} + ${u} = ${u-k+u-k+u}`}},
+ ()=>{const a=R(14,22),b=R(7,12),c=R(3,9);return{t:`Ablam ${a}, ben ${b} yaşındayım. ${c} yıl sonra yaşlarımızın toplamı kaç olur?`,ans:a+b+c+c,h:'Yıllar ikinize de eklenir.',w:`${a} + ${c} = ${a+c}, ${b} + ${c} = ${b+c}, ${a+c} + ${b+c} = ${a+b+c+c}`}},
+ ()=>{const a=R(4,12),b=R(4,12),c=R(3,9);return{t:`Bir sırada Ali önden ${a}., Banu arkadan ${b}. kişi. Ali, Banu'nun önünde ve aralarında ${c} kişi var. Sırada toplam kaç kişi var?`,ans:a+b+c,h:'Sırayı çiz: Ali\'ye kadar, araları, Banu\'dan sonrası.',w:`${a} + ${c} + ${b} = ${a+b+c}`}}
 ]};
 
 /* ---------- İngilizce: [seviye, konu, soru, doğru, yanlışlar (null: yazarak cevap), açıklama] ---------- */
