@@ -527,6 +527,13 @@ body.qz-on #bg *{animation-play-state:paused!important}
 .qz-topics .ok{position:absolute;bottom:12px;right:12px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:#3A7A47;border-radius:10px;padding:3px 9px}
 .qz-topics button.done .lv{color:#3A7A47}
 .qz-special .main.done{background:#3A7A47;border-color:#24603A;box-shadow:0 3px 0 #24603A}
+.qz-vbtn{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:24px;background:#fff;border:2px solid #F0D6B8!important;font:700 18px Grandstander,sans-serif!important;margin-right:8px;color:#A86812!important}.qz-vbtn svg{width:24px;height:24px}
+.qz-voice{max-width:720px;margin:0 auto}.qz-voice .hint{font-size:18px;margin:4px 0 12px}
+.qz-voice .vlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qz-voice .vlist button{background:#fff;border:2px solid #F0D6B8;border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.qz-voice .vlist button.on{border-color:#4E9E5E;background:#E4F7E4}.qz-voice .vlist b{font:700 18px Grandstander,sans-serif}.qz-voice .vlist span{font-size:13px;opacity:.75}
+.qz-voice .vrate{display:flex;align-items:center;gap:12px;margin:18px 0 6px;font-size:17px}.qz-voice .vrate input{flex:1;accent-color:#3B2430}
+.qz-voice .vtip{margin-top:18px;background:#FFF0DC;border:2px dashed #E8B04A;border-radius:16px;padding:12px 16px;font-size:16px;line-height:1.45}
 .qz-topics .dv{display:inline-block;margin-top:6px;text-decoration:none;font-size:13px;font-weight:700;color:#fff;background:#4E9E5E;border-radius:10px;padding:2px 8px}
 .qz-topics .dv.yn{background:#E8435A}
 .qz-topics .lv{position:absolute;top:12px;right:14px;font-style:normal;font-size:12px;letter-spacing:2px;color:#A86812}
@@ -624,8 +631,16 @@ const ICO={
 
 /* ---------- speech ---------- */
 let voiceTR=null;
-function speak(t,lang){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/−/g,' eksi ').replace(/▢/g,' kaç ').replace(/◯/g,' '));u.lang=lang==='en'?'en-US':lang==='ru'?'ru-RU':'tr-TR';u.rate=.9;
-  if(!lang||lang==='tr'){if(!voiceTR){voiceTR=(s.getVoices()||[]).find(v=>/^tr/i.test(v.lang))||null}if(voiceTR)u.voice=voiceTR}s.speak(u)}catch(e){}}
+/* ses seçimi: iPad'deki en iyi Türkçe sesi bul (Gelişmiş/Premium öncelikli), kullanıcı seçimi saklanır */
+const BADV=/compact|kompakt|eloquence|novelty|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|grandma|grandpa|rocko|shelley|sandy|flo|reed/i;
+function vRank(v){const n=(v.name+' '+(v.voiceURI||''));let s=0;if(/premium/i.test(n))s+=30;if(/enhanced|gelişmiş|geliştirilmiş|neural|natural|yüksek/i.test(n))s+=20;if(/siri/i.test(n))s+=15;if(BADV.test(n))s-=40;if(v.localService)s+=1;return s}
+function trVoices(){try{return (window.speechSynthesis.getVoices()||[]).filter(v=>/^tr/i.test(v.lang)).sort((a,b)=>vRank(b)-vRank(a))}catch(e){return[]}}
+function pickTR(){const vs=trVoices();if(!vs.length)return null;let pref=null;try{pref=JSON.parse(localStorage.getItem('mila-voice')||'null')}catch(e){}
+  if(pref&&pref.uri){const m=vs.find(v=>v.voiceURI===pref.uri||v.name===pref.name);if(m)return m}return vs[0]}
+function vRate(){try{const p=JSON.parse(localStorage.getItem('mila-voice')||'null');if(p&&p.rate)return p.rate}catch(e){}return 1}
+function speak(t,lang){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/−/g,' eksi ').replace(/▢/g,' kaç ').replace(/◯/g,' ').replace(/×/g,' kere '));u.lang=lang==='en'?'en-US':lang==='ru'?'ru-RU':'tr-TR';
+  if(!lang||lang==='tr'){if(!voiceTR)voiceTR=pickTR();if(voiceTR)u.voice=voiceTR;u.rate=vRate();u.pitch=1.05}else{u.rate=.95}
+  s.speak(u)}catch(e){}}
 try{window.speechSynthesis&&window.speechSynthesis.addEventListener&&window.speechSynthesis.addEventListener('voiceschanged',()=>{voiceTR=null})}catch(e){}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const NUMW={'sıfır':0,'bir':1,'iki':2,'üç':3,'dört':4,'beş':5,'altı':6,'yedi':7,'sekiz':8,'dokuz':9,'on':10,'yirmi':20,'otuz':30,'kırk':40,'elli':50,'altmış':60,'yetmiş':70,'seksen':80,'doksan':90,'yüz':100};
@@ -684,7 +699,7 @@ async function loadMama(){if(!fbUser()){Q.mama=[];return}try{const s=await mamaR
 function home(){
   const h=hist().slice(-5).reverse();const hata=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma');const best=LS.get('mila-quiz-yaris',0);const mode=lvMode();const ders=DERS(),kar=ders==='ing'?'ingkarisik':'karisik';
   const lvStars=t=>{const l=lvOf(t);return `<i class="lv">${'●'.repeat(l)}${'○'.repeat(4-l)}</i>`};
-  Q.root.innerHTML=`<div class="qz-top"><h2>Quiz</h2><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>
+  Q.root.innerHTML=`<div class="qz-top"><h2>Quiz</h2><button class="qz-vbtn" data-a="voice" aria-label="Ses ayarı">${ICO.speak}<span>Ses</span></button><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>
   <div class="qz-body">
    <div class="qz-subj"><button class="m${ders==='mat'?' on':''}" data-ders="mat"><b>Matematik</b><span>${nTopics('mat')} konu</span></button>
     <button class="t soon" data-a="soon"><b>Türkçe</b><i>Yakında</i></button>${EK&&ING_ACIK?`<button class="e${ders==='ing'?' on':''}" data-ders="ing"><b>İngilizce</b><span>${nTopics('ing')} konu</span></button>`:'<button class="e soon" data-a="soon"><b>İngilizce</b><i>Yakında</i></button>'}</div>
@@ -769,6 +784,9 @@ function onClick(e){
   if(act==='hata'){startHata();return}
   if(act==='mama'){startMama();return}
   if(act==='rozet'){rozetler();return}
+  if(act==='voice'){voicePanel();return}
+  const vp=t.closest('[data-vpick]');if(vp){const vs=trVoices();const v=vs[+vp.dataset.vpick];if(v){const p={uri:v.voiceURI,name:v.name,rate:vRate()};try{localStorage.setItem('mila-voice',JSON.stringify(p))}catch(e){}voiceTR=null;speak('Harikasın Mila! Muhteşemsin!');voicePanel()}return}
+  if(act==='vtest'){voiceTR=null;speak('Bravo Mila! Toplama konusunu bitirdin! On sekiz yıldız topladın.');return}
   if(act==='tomama'){sendMama(a);return}
   if(act==='done'){close();return}
   const dr=t.closest('[data-ders]');if(dr){LS.set('mila-quiz-ders',dr.dataset.ders);home();return}
@@ -928,6 +946,18 @@ function fanfare(big){try{AC=AC||new (window.AudioContext||window.webkitAudioCon
   notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur[i]+.15);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur[i]+.2);t+=dur[i]})}catch(e){}}
 function confetti(n){const cols=['#E8435A','#FFC531','#4E9E5E','#3D8BC8','#8E5CD9'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='qz-conf';c.style.left=(30+Math.random()*40)+'vw';c.style.top='40vh';c.style.background=cols[i%5];c.style.borderRadius=i%2?'50%':'3px';c.style.setProperty('--dx',(Math.random()*60-30)+'vw');c.style.setProperty('--dy',(Math.random()*-40-10)+'vh');c.style.setProperty('--r',(Math.random()*720)+'deg');document.body.appendChild(c);setTimeout(()=>c.remove(),1700)}}
 
+/* ---------- ses ayarı ---------- */
+function voicePanel(){const vs=trVoices();const cur=pickTR();const rate=vRate();
+  const good=vs.some(v=>vRank(v)>=15);
+  Q.root.innerHTML=`<div class="qz-top"><button class="qz-x" data-a="home">‹</button><h2>Ses ayarı</h2><button class="qz-x" data-a="close">×</button></div><div class="qz-body"><div class="qz-voice">
+   <p class="hint">Bir sese dokun, nasıl konuştuğunu dinle. Beğendiğin ses seçili kalır.</p>
+   <div class="vlist">${vs.length?vs.map((v,i)=>`<button data-vpick="${i}" class="${cur&&v.voiceURI===cur.voiceURI?'on':''}"><b>${esc(v.name)}</b><span>${vRank(v)>=15?'Yüksek kalite':BADV.test(v.name+' '+v.voiceURI)?'Düşük kalite':'Standart'}</span></button>`).join(''):'<p>Bu cihazda Türkçe ses bulunamadı.</p>'}</div>
+   <div class="vrate"><b>Konuşma hızı</b><input type="range" min="0.8" max="1.15" step="0.05" value="${rate}" id="qzVRate"><span id="qzVRateL">${Math.round(rate*100)}%</span></div>
+   <button class="qz-check" data-a="vtest">Örnek dinle</button>
+   ${good?'':`<div class="vtip"><b>Daha güzel bir ses için:</b> iPad'de <i>Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe</i> bölümüne gir, <b>Yelda (Gelişmiş)</b> sesini indir. Sonra bu sayfaya geri gel; yeni ses listede çıkar ve kendiliğinden seçilir.</div>`}
+  </div></div>`;
+  const r=Q.root.querySelector('#qzVRate');if(r)r.addEventListener('input',()=>{const p=Object.assign({},(()=>{try{return JSON.parse(localStorage.getItem('mila-voice')||'{}')||{}}catch(e){return{}}})(),{rate:+r.value});try{localStorage.setItem('mila-voice',JSON.stringify(p))}catch(e){}Q.root.querySelector('#qzVRateL').textContent=Math.round(r.value*100)+'%'});
+  if(!vs.length&&!voicePanel.retry){voicePanel.retry=1;setTimeout(()=>{voicePanel.retry=0;if(Q.root&&Q.root.querySelector('.qz-voice'))voicePanel()},700)}}
 /* ---------- rozetler ---------- */
 function rozetler(){const S=LS.get('mila-quiz-stats',{});
   Q.root.innerHTML=`<div class="qz-top"><button class="qz-x" data-a="home">‹</button><h2>Rozetlerim</h2><button class="qz-x" data-a="close">×</button></div><div class="qz-body"><p class="qz-roz-help">Her konuda ${BADGE[0]} yıldızla bronz, ${BADGE[1]} yıldızla gümüş, ${BADGE[2]} yıldızla altın rozet kazanırsın.</p><div class="qz-roz">${Object.entries(TOPICS).map(([k,t])=>{const s=(S[k]||{}).stars||0;const m=medalsOf(k);const nx=BADGE.find(b=>s<b);return `<div class="rz"><b>${esc(t.n)}</b><div class="meds">${[0,1,2].map(i=>medal(i,i<m)).join('')}</div><span>${s} yıldız${nx?` · sonraki rozete ${nx-s}`:' · hepsi tamam!'}</span></div>`}).join('')}</div></div>`}
