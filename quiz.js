@@ -635,13 +635,19 @@ let voiceTR=null;
 const BADV=/compact|kompakt|eloquence|novelty|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|grandma|grandpa|rocko|shelley|sandy|flo|reed/i;
 function vRank(v){const n=(v.name+' '+(v.voiceURI||''));let s=0;if(/premium/i.test(n))s+=30;if(/enhanced|gelişmiş|geliştirilmiş|neural|natural|yüksek/i.test(n))s+=20;if(/siri/i.test(n))s+=15;if(BADV.test(n))s-=40;if(v.localService)s+=1;return s}
 function trVoices(){try{return (window.speechSynthesis.getVoices()||[]).filter(v=>/^tr/i.test(v.lang)).sort((a,b)=>vRank(b)-vRank(a))}catch(e){return[]}}
-function pickTR(){const vs=trVoices();if(!vs.length)return null;let pref=null;try{pref=JSON.parse(localStorage.getItem('mila-voice')||'null')}catch(e){}
-  if(pref&&pref.uri){const m=vs.find(v=>v.voiceURI===pref.uri||v.name===pref.name);if(m)return m}return vs[0]}
-function vRate(){try{const p=JSON.parse(localStorage.getItem('mila-voice')||'null');if(p&&p.rate)return p.rate}catch(e){}return 1}
+function pickTR(){const vs=trVoices();return vs.length?vs[0]:null}
 function speak(t,lang){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/−/g,' eksi ').replace(/▢/g,' kaç ').replace(/◯/g,' ').replace(/×/g,' kere '));u.lang=lang==='en'?'en-US':lang==='ru'?'ru-RU':'tr-TR';
-  if(!lang||lang==='tr'){if(!voiceTR)voiceTR=pickTR();if(voiceTR)u.voice=voiceTR;u.rate=vRate();u.pitch=1.05}else{u.rate=.95}
+  if(!lang||lang==='tr'){if(!voiceTR)voiceTR=pickTR();if(voiceTR)u.voice=voiceTR}
   s.speak(u)}catch(e){}}
 try{window.speechSynthesis&&window.speechSynthesis.addEventListener&&window.speechSynthesis.addEventListener('voiceschanged',()=>{voiceTR=null})}catch(e){}
+/* profesyonel kayıtlı sesler: sounds/<anahtar>.mp3 (sounds/list.json'da listelenenler); yoksa cihaz sesi */
+const CLIPS={"ok1": "Harika!", "ok2": "Aferin Mila!", "ok3": "Süper!", "ok4": "Bravo!", "ok5": "Harikasın Mila!", "ok6": "Çok güzel!", "ok7": "Muhteşemsin Mila!", "ok8": "Aynen öyle, aferin sana!", "no1": "Bir daha dene!", "no2": "Olmadı, bir daha bak!", "no3": "Hadi, bir daha dene!", "end_karisik": "Bravo Mila! Karışık quizi bitirdin!", "end_gunluk": "Bravo Mila! Günün sorularını bitirdin!", "end_hata": "Bravo Mila! Hata defterini bitirdin!", "end_mama": "Bravo Mila! Mamanın sorularını bitirdin!", "end_toplama": "Bravo Mila! Toplama konusunu bitirdin!", "end_cikarma": "Bravo Mila! Çıkarma konusunu bitirdin!", "end_problem": "Bravo Mila! Problemler konusunu bitirdin!", "end_basamak": "Bravo Mila! Birlik ve onluk konusunu bitirdin!", "end_saat": "Bravo Mila! Saat konusunu bitirdin!", "end_para": "Bravo Mila! Paralarımız konusunu bitirdin!", "end_olcme": "Bravo Mila! Uzunluk konusunu bitirdin!", "end_sayidog": "Bravo Mila! Sayı doğrusu konusunu bitirdin!", "end_oruntu": "Bravo Mila! Örüntü ve tek çift konusunu bitirdin!", "end_kesir": "Bravo Mila! Kesirler konusunu bitirdin!", "end_geometri": "Bravo Mila! Geometri konusunu bitirdin!", "end_veri": "Bravo Mila! Veri konusunu bitirdin!", "end_carpma": "Bravo Mila! Çarpma konusunu bitirdin!", "st_hi": "Muhteşemsin! Çok güzel yıldızlar topladın.", "st_mid": "Çok iyi gidiyorsun!", "st_lo": "Bir dahaki sefere daha çok yıldız toplarız.", "badge0": "Yeni bir bronz rozet kazandın!", "badge1": "Yeni bir gümüş rozet kazandın!", "badge2": "Yeni bir altın rozet kazandın!", "soon": "Türkçe ve İngilizce quizler çok yakında geliyor!", "y_go": "Hazır mısın? Başla!", "y_rec": "Yeni rekor! Harikasın Mila!", "y_end": "Süre bitti! Çok güzel çalıştın!"};
+let CLIPSET=null;fetch('sounds/list.json?v=1',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(a=>{CLIPSET=new Set(a)}).catch(()=>{CLIPSET=new Set()});
+let clipAud=null;
+function say(keys){keys=(Array.isArray(keys)?keys:[keys]).filter(k=>CLIPS[k]);if(!keys.length)return;
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(clipAud){try{clipAud.pause()}catch(e){}clipAud=null}
+  if(CLIPSET&&keys.every(k=>CLIPSET.has(k))){let i=0;const nx=()=>{if(i>=keys.length){clipAud=null;return}const a=new Audio('sounds/'+keys[i++]+'.mp3?v=1');clipAud=a;a.onended=nx;a.onerror=nx;a.play().catch(()=>{})};nx();return}
+  speak(keys.map(k=>CLIPS[k]).join(' '))}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const NUMW={'sıfır':0,'bir':1,'iki':2,'üç':3,'dört':4,'beş':5,'altı':6,'yedi':7,'sekiz':8,'dokuz':9,'on':10,'yirmi':20,'otuz':30,'kırk':40,'elli':50,'altmış':60,'yetmiş':70,'seksen':80,'doksan':90,'yüz':100};
 function parseTR(t){t=(t||'').toLowerCase().replace(/[.,!?]/g,' ');const d=t.match(/\d+/);if(d)return +d[0];
@@ -699,7 +705,7 @@ async function loadMama(){if(!fbUser()){Q.mama=[];return}try{const s=await mamaR
 function home(){
   const h=hist().slice(-5).reverse();const hata=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma');const best=LS.get('mila-quiz-yaris',0);const mode=lvMode();const ders=DERS(),kar=ders==='ing'?'ingkarisik':'karisik';
   const lvStars=t=>{const l=lvOf(t);return `<i class="lv">${'●'.repeat(l)}${'○'.repeat(4-l)}</i>`};
-  Q.root.innerHTML=`<div class="qz-top"><h2>Quiz</h2><button class="qz-vbtn" data-a="voice" aria-label="Ses ayarı">${ICO.speak}<span>Ses</span></button><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>
+  Q.root.innerHTML=`<div class="qz-top"><h2>Quiz</h2><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>
   <div class="qz-body">
    <div class="qz-subj"><button class="m${ders==='mat'?' on':''}" data-ders="mat"><b>Matematik</b><span>${nTopics('mat')} konu</span></button>
     <button class="t soon" data-a="soon"><b>Türkçe</b><i>Yakında</i></button>${EK&&ING_ACIK?`<button class="e${ders==='ing'?' on':''}" data-ders="ing"><b>İngilizce</b><span>${nTopics('ing')} konu</span></button>`:'<button class="e soon" data-a="soon"><b>İngilizce</b><i>Yakında</i></button>'}</div>
@@ -772,7 +778,7 @@ function onClick(e){
   const a=t.closest('[data-a]');const act=a&&a.dataset.a;
   if(act==='close'){close();return}
   if(act==='home'){stopMic();stopYaris();stopScratch();const S=SS();S.active=null;LS.set('mila-quiz-sess',S);home();return}
-  if(act==='soon'){speak('Türkçe ve İngilizce quizler çok yakında geliyor!');return}
+  if(act==='soon'){say('soon');return}
   if(act==='speak'){const q=Q.list[Q.rv!=null?Q.rv:Q.i];if(q)speak(q.say||q.text,q.lang);return}
   if(act==='scratch'){toggleScratch();return}
   if(act==='next'){next();return}
@@ -784,9 +790,6 @@ function onClick(e){
   if(act==='hata'){startHata();return}
   if(act==='mama'){startMama();return}
   if(act==='rozet'){rozetler();return}
-  if(act==='voice'){voicePanel();return}
-  const vp=t.closest('[data-vpick]');if(vp){const vs=trVoices();const v=vs[+vp.dataset.vpick];if(v){const p={uri:v.voiceURI,name:v.name,rate:vRate()};try{localStorage.setItem('mila-voice',JSON.stringify(p))}catch(e){}voiceTR=null;speak('Harikasın Mila! Muhteşemsin!');voicePanel()}return}
-  if(act==='vtest'){voiceTR=null;speak('Bravo Mila! Toplama konusunu bitirdin! On sekiz yıldız topladın.');return}
   if(act==='tomama'){sendMama(a);return}
   if(act==='done'){close();return}
   const dr=t.closest('[data-ders]');if(dr){LS.set('mila-quiz-ders',dr.dataset.ders);home();return}
@@ -876,13 +879,13 @@ function check(q){
   if(q.type==='sym'){const want=new Set(q.cells.map(k=>{const [r,c]=k.split(',').map(Number);return r+','+(7-c)}));let ok=want.size===Q.sg.size&&[...want].every(k=>Q.sg.has(k));
     if(ok){Q.locked=true;finish(Q.tries===0?2:1,true)}else wrongOnce('Aynaya bir daha bak!',()=>{Q.sg=want;$('#qzSym').innerHTML=symGrid(q)});return}
 }
-function fb(ok,txt){const f=$('#qzFb');if(!f)return;f.className='qz-fb'+(ok?'':' no');f.innerHTML=(ok?STAR:'')+`<b>${esc(txt)}</b>`;void f.offsetWidth;f.classList.add('show');if(!ok)speak(txt);clearTimeout(fb.t);fb.t=setTimeout(()=>f.classList.remove('show'),1400)}
+function fb(ok,txt){const f=$('#qzFb');if(!f)return;f.className='qz-fb'+(ok?'':' no');f.innerHTML=(ok?STAR:'')+`<b>${esc(txt)}</b>`;void f.offsetWidth;f.classList.add('show');if(!ok)say(pick(['no1','no2','no3']));clearTimeout(fb.t);fb.t=setTimeout(()=>f.classList.remove('show'),1400)}
 function ansText(q){if(q.type==='mcimg'){const n={...SHNAME,...FLATN};return n[q.answer]||'işaretli olan'}if(q.type==='clock')return fmtT(q.answer.h,q.answer.m);if(['match','color','sort','sym','frac'].includes(q.type))return 'yeşil gösterilen';if(q.type==='money')return q.answer+' lira';return q.answer}
 function finish(got,ok){
   const q=Q.list[Q.i];Q.res.push(got);Q.stars+=got;
   {const a=$('.qz-ans');const cl=x=>{x=(x||'').replace(/<canvas[^>]*><\/canvas>/g,'');return x.length>60000?'':x};const fin=a?a.innerHTML:'';
    const skip=q.type==='pad'||q.type==='text';Q.snaps=Q.snaps||[];Q.snaps[Q.i]={h:skip?'':cl(Q.mine||fin),c:skip||!Q.mine?'':cl(fin),att:Q.att||[],got};}
-  if(ok){fb(true,pick(['Harika!','Süper!','Aferin Mila!','Çok güzel!','Bravo!']));confetti(10);speak(pick(['Harika!','Aferin!','Süper!','Bravo!']))}
+  if(ok){fb(true,pick(['Harika!','Süper!','Aferin Mila!','Çok güzel!','Bravo!']));confetti(10);say(pick(['ok1','ok2','ok3','ok4','ok5','ok6','ok7','ok8']))}
   // hata defteri
   const H=LS.get('mila-quiz-hata',[]);const key=q.text+'|'+JSON.stringify(q.answer);
   if(Q.mode!=='mama'){if(got===0&&Q.mode!=='hata'){if(!H.some(x=>x._k===key)){H.push(Object.assign({},q,{_k:key}));LS.set('mila-quiz-hata',H.slice(-25))}}
@@ -934,9 +937,9 @@ function end(){
    ${wrong.length?`<div class="rev"><p class="qz-h3" style="font-size:20px">Bir daha bakalım${Q.mode==='hata'||Q.mode==='mama'?'':' (hata defterine eklendi)'}:</p>${wrong.map(x=>`<div>${esc(x.q.text)} → <b>${esc(ansText(x.q))}</b></div>`).join('')}</div>`:''}
    <div class="btns">${Q.mode==='daily'?'<button class="p" data-a="done">Listeye dön</button>':`<button class="p" data-a="again">Tekrar oyna</button>`}<button data-a="home">Başka konu seç</button>${canSend?'<button class="m" data-a="tomama">Mama\'ya gönder</button>':''}</div></div></div>`;
   confetti(badge!=null?60:40);
-  const tn=TNAME();const done=Q.mode==='topic'||Q.mode==='daily'?`Bravo Mila! ${Q.mode==='daily'?'Günün sorularını':tn+' konusunu'} bitirdin! `:'Bravo Mila! ';
-  const extra=badge!=null?`Yeni bir ${['bronz','gümüş','altın'][badge]} rozet kazandın! `:'';
-  fanfare(badge!=null);setTimeout(()=>speak(done+(n>=4?'Muhteşemsin! ':'')+(Q.stars?Q.stars+' yıldız topladın. ':'Bir dahaki sefere daha çok yıldız toplarız. ')+extra),900);
+  const ek=Q.mode==='daily'?'end_gunluk':Q.mode==='hata'?'end_hata':Q.mode==='mama'?'end_mama':'end_'+Q.topic;
+  const seq=[CLIPS[ek]?ek:'ok4',n>=4?'st_hi':n>=3?'st_mid':(Q.stars?'st_mid':'st_lo')];if(badge!=null)seq.push('badge'+badge);
+  fanfare(badge!=null);setTimeout(()=>say(seq),900);
 }
 async function sendMama(btn){if(!(window.MKChat&&MKChat.send))return;btn.disabled=true;btn.textContent='Gönderiliyor…';try{await MKChat.send(Q.lastSum);btn.textContent='Gönderildi ✓'}catch(e){btn.textContent='Gönderilemedi';btn.disabled=false}}
 function autoMama(){try{if(window.MKChat&&MKChat.send)MKChat.send(Q.lastSum)}catch(e){}}
@@ -946,18 +949,6 @@ function fanfare(big){try{AC=AC||new (window.AudioContext||window.webkitAudioCon
   notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur[i]+.15);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur[i]+.2);t+=dur[i]})}catch(e){}}
 function confetti(n){const cols=['#E8435A','#FFC531','#4E9E5E','#3D8BC8','#8E5CD9'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='qz-conf';c.style.left=(30+Math.random()*40)+'vw';c.style.top='40vh';c.style.background=cols[i%5];c.style.borderRadius=i%2?'50%':'3px';c.style.setProperty('--dx',(Math.random()*60-30)+'vw');c.style.setProperty('--dy',(Math.random()*-40-10)+'vh');c.style.setProperty('--r',(Math.random()*720)+'deg');document.body.appendChild(c);setTimeout(()=>c.remove(),1700)}}
 
-/* ---------- ses ayarı ---------- */
-function voicePanel(){const vs=trVoices();const cur=pickTR();const rate=vRate();
-  const good=vs.some(v=>vRank(v)>=15);
-  Q.root.innerHTML=`<div class="qz-top"><button class="qz-x" data-a="home">‹</button><h2>Ses ayarı</h2><button class="qz-x" data-a="close">×</button></div><div class="qz-body"><div class="qz-voice">
-   <p class="hint">Bir sese dokun, nasıl konuştuğunu dinle. Beğendiğin ses seçili kalır.</p>
-   <div class="vlist">${vs.length?vs.map((v,i)=>`<button data-vpick="${i}" class="${cur&&v.voiceURI===cur.voiceURI?'on':''}"><b>${esc(v.name)}</b><span>${vRank(v)>=15?'Yüksek kalite':BADV.test(v.name+' '+v.voiceURI)?'Düşük kalite':'Standart'}</span></button>`).join(''):'<p>Bu cihazda Türkçe ses bulunamadı.</p>'}</div>
-   <div class="vrate"><b>Konuşma hızı</b><input type="range" min="0.8" max="1.15" step="0.05" value="${rate}" id="qzVRate"><span id="qzVRateL">${Math.round(rate*100)}%</span></div>
-   <button class="qz-check" data-a="vtest">Örnek dinle</button>
-   ${good?'':`<div class="vtip"><b>Daha güzel bir ses için:</b> iPad'de <i>Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe</i> bölümüne gir, <b>Yelda (Gelişmiş)</b> sesini indir. Sonra bu sayfaya geri gel; yeni ses listede çıkar ve kendiliğinden seçilir.</div>`}
-  </div></div>`;
-  const r=Q.root.querySelector('#qzVRate');if(r)r.addEventListener('input',()=>{const p=Object.assign({},(()=>{try{return JSON.parse(localStorage.getItem('mila-voice')||'{}')||{}}catch(e){return{}}})(),{rate:+r.value});try{localStorage.setItem('mila-voice',JSON.stringify(p))}catch(e){}Q.root.querySelector('#qzVRateL').textContent=Math.round(r.value*100)+'%'});
-  if(!vs.length&&!voicePanel.retry){voicePanel.retry=1;setTimeout(()=>{voicePanel.retry=0;if(Q.root&&Q.root.querySelector('.qz-voice'))voicePanel()},700)}}
 /* ---------- rozetler ---------- */
 function rozetler(){const S=LS.get('mila-quiz-stats',{});
   Q.root.innerHTML=`<div class="qz-top"><button class="qz-x" data-a="home">‹</button><h2>Rozetlerim</h2><button class="qz-x" data-a="close">×</button></div><div class="qz-body"><p class="qz-roz-help">Her konuda ${BADGE[0]} yıldızla bronz, ${BADGE[1]} yıldızla gümüş, ${BADGE[2]} yıldızla altın rozet kazanırsın.</p><div class="qz-roz">${Object.entries(TOPICS).map(([k,t])=>{const s=(S[k]||{}).stars||0;const m=medalsOf(k);const nx=BADGE.find(b=>s<b);return `<div class="rz"><b>${esc(t.n)}</b><div class="meds">${[0,1,2].map(i=>medal(i,i<m)).join('')}</div><span>${s} yıldız${nx?` · sonraki rozete ${nx-s}`:' · hepsi tamam!'}</span></div>`}).join('')}</div></div>`}
@@ -970,7 +961,7 @@ function yq(){const L=lvOf('karisik');let a,b,op=Math.random()<.5?'+':'−';
 function yaris(){stopYaris();Y.score=0;Y.left=60;Y.val='';Y.q=yq();Y.on=true;
   Q.root.innerHTML=`<div class="qz-top"><button class="qz-x" data-a="home">‹</button><h2>1 Dakika Yarışı</h2><div class="qz-stars">${STAR}<span id="ySc">0</span></div><button class="qz-x" data-a="close">×</button></div><div class="qz-body"><div class="qz-card qz-yaris"><div class="ybar"><i id="yBar"></i></div><div class="yt" id="yTime">60</div><div class="qz-q big" id="yQ">${Y.q.t} = ?</div><div class="qz-padwrap"><div class="qz-disp" id="yD">?</div><div class="qz-pad">${[1,2,3].map(n=>`<button data-yk="${n}">${n}</button>`).join('')}<button data-yk="back">⌫</button>${[4,5,6].map(n=>`<button data-yk="${n}">${n}</button>`).join('')}<span class="sp2"></span>${[7,8,9].map(n=>`<button data-yk="${n}">${n}</button>`).join('')}<span></span><button data-yk="0">0</button></div></div></div></div>`;
   Y.t=setInterval(()=>{Y.left--;const tt=Q.root.querySelector('#yTime');if(!tt){stopYaris();return}tt.textContent=Y.left;Q.root.querySelector('#yBar').style.width=(Y.left/60*100)+'%';if(Y.left<=0)yarisEnd()},1000);
-  speak('Hazır mısın? Başla!')}
+  say('y_go')}
 function stopYaris(){if(Y.t)clearInterval(Y.t);Y.t=null;Y.on=false}
 function yarisKey(k){if(!Y.on)return;const d=Q.root.querySelector('#yD');if(k==='back')Y.val=Y.val.slice(0,-1);else if(Y.val.length<3)Y.val+=k;d.className='qz-disp';d.textContent=Y.val||'?';
   const A=String(Y.q.ans);if(Y.val.length>=A.length){if(Y.val===A){Y.score++;Q.root.querySelector('#ySc').textContent=Y.score;d.className='qz-disp ok';setTimeout(()=>{if(!Y.on)return;Y.q=yq();Y.val='';Q.root.querySelector('#yQ').textContent=Y.q.t+' = ?';d.className='qz-disp';d.textContent='?'},250)}else{d.className='qz-disp bad';Y.val='';setTimeout(()=>{d.className='qz-disp';d.textContent='?'},350)}}}
@@ -979,7 +970,7 @@ function yarisEnd(){stopYaris();const best=LS.get('mila-quiz-yaris',0);const rec
   Q.lastSum=`I solved ${Y.score} problems in 1 minute!${rec?' New record! 🏆':''}`;
   const canSend=window.MKChat&&MKChat.send&&fbUser();
   Q.root.innerHTML=`<div class="qz-top"><h2>Süre bitti!</h2><button class="qz-x" data-a="close">×</button></div><div class="qz-body"><div class="qz-end"><div class="big">${Y.score}</div><p>işlem çözdün</p><h3>${rec?'Yeni rekor!':`Rekorun: ${best}`}</h3><div class="btns"><button class="p" data-a="yaris">Tekrar yarış</button><button data-a="home">Ana sayfa</button>${canSend?'<button class="m" data-a="tomama">Mama\'ya gönder</button>':''}</div></div></div>`;
-  confetti(rec?60:20);speak(rec?`Yeni rekor! ${Y.score} işlem çözdün!`:`${Y.score} işlem çözdün!`)}
+  confetti(rec?60:20);say(rec?'y_rec':'y_end')}
 
 /* ---------- saat kurma (sürükle) ---------- */
 function setupClock(){const box=$('#qzClock');let drag=null;
