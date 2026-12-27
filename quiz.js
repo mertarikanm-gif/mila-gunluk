@@ -347,12 +347,11 @@ const zorHepsi=()=>[...Object.keys(Z),'problem'];
 const gEksikT=()=>gEksik('+'),gEksikC=()=>gEksik('-'),gEslT=()=>gEslestirOp('+'),gEslC=()=>gEslestirOp('-'),gProbT=()=>gProblem('+'),gProbC=()=>gProblem('-');
 const rep=(f,n)=>Array.from({length:n},()=>f);
 const TOPICS={
- karisik:{n:'Karışık Quiz',d:'Her konudan 12 soru',gen:()=>shuffle([gToplamaL,gCikarmaL,gEksik,gProbK,gBasamak,gKarsilastir,gGeoMC,gEslestirOp,gEslestirGeo,gBoyaGeo,gBoyaBalon,gGeoYuz,gSaatOku,gSaatKur,gParaSay,gParaYap,gRitmik,gCetvel,gNLZipla,gNLOku,gOruntu,gTekCift,gKesirBoya,gKesirMC,gDuzlem,gSimetri,gVeri]).slice(0,12)},
+ karisik:{n:'Karışık Quiz',d:'Her konudan 12 soru',gen:()=>shuffle([gToplamaL,gCikarmaL,gEksik,gProbK,gBasamak,gKarsilastir,gGeoMC,gEslestirOp,gEslestirGeo,gBoyaGeo,gBoyaBalon,gGeoYuz,gParaSay,gParaYap,gRitmik,gCetvel,gNLZipla,gNLOku,gOruntu,gTekCift,gKesirBoya,gKesirMC,gDuzlem,gSimetri,gVeri]).slice(0,12)},
  toplama:{n:'Toplama',d:'İki basamaklı toplama',gen:()=>[gToplamaL,gToplamaL,gToplamaL,gEksikT,gToplamaL,gBoyaBalon,gEslT,gToplamaL,gProbT,gToplamaL]},
  cikarma:{n:'Çıkarma',d:'Onluk bozarak ve bozmadan',gen:()=>[gCikarmaL,gCikarmaL,gCikarmaL,gEksikC,gCikarmaL,gEslC,gCikarmaL,gProbC,gCikarmaL,gCikarmaL]},
- problem:{n:'Problemler',d:'Hikâyeli, iki üç adımlı sorular',gen:()=>!EK||LV===1?shuffle([...rep(gProblem,6),gParaUstu,gSaatSure]):LV===2?shuffle([...rep(gProbEk,7),gParaUstu]):rep(gProbEk,8)},
+ problem:{n:'Problemler',d:'Hikâyeli, iki üç adımlı sorular',gen:()=>!EK||LV===1?shuffle([...rep(gProblem,6),gParaUstu,gParaUstu]):LV===2?shuffle([...rep(gProbEk,7),gParaUstu]):rep(gProbEk,8)},
  basamak:{n:'Birlik ve Onluk',d:'Basamaklar, bloklar',gen:()=>[gBasamak,gBasamak,gBasamak,gKarsilastir,gBasamak,gBasamak,gKarsilastir,gBasamak,gBasamak,gBasamak]},
- saat:{n:'Saat',d:'Saati oku, saati kur',gen:()=>shuffle([gSaatOku,gSaatOku,gSaatOku,gSaatKur,gSaatKur,gSaatKur,gSaatSure,gSaatOku])},
  para:{n:'Paralarımız',d:'Say, kumbaraya koy',gen:()=>shuffle([gParaSay,gParaSay,gParaSay,gParaYap,gParaYap,gParaYap,gParaUstu,gParaUstu])},
  olcme:{n:'Uzunluk',d:'Cetvelle ölç, metre, santimetre',gen:()=>shuffle([gCetvel,gCetvel,gCetvel,gCetvel,gCetvel,gBirim,gBirim,gBirim])},
  sayidog:{n:'Sayı Doğrusu',d:'Tavşanla zıpla',gen:()=>shuffle([gNLZipla,gNLZipla,gNLZipla,gNLZipla,gNLOku,gNLOku,gNLOku,gNLOku])},
@@ -374,7 +373,7 @@ Object.keys(TOPICS).filter(t=>!isIng(t)&&t!=='problem').forEach(t=>{const eski=T
   if(t==='karisik')return LV===4?shuffle(zorHepsi().flatMap(k=>zorSor(k,1))).slice(0,12):shuffle([...eski().slice(0,7),...shuffle(zorHepsi()).slice(0,5).flatMap(k=>zorSor(k,1))]);
   const L=eski();if(LV===4)return zorSor(t,Math.min(10,Math.max(8,L.length)));const n=Math.ceil(L.length/3);return shuffle([...shuffle(L).slice(n),...zorSor(t,n)])}});
 const nTopics=d=>Object.keys(TOPICS).filter(k=>(d==='ing')===isIng(k)).length-1;
-const DAILY=[gToplamaL,gCikarmaL,gProbK,gBasamak,gSaatOku,gParaSay,gRitmik,gGeoMC,gCetvel,gOruntu,gKesirBoya,gNLZipla,gVeri,gTekCiftMC,gDuzlem,gEksik];
+const DAILY=[gToplamaL,gCikarmaL,gProbK,gBasamak,gParaSay,gRitmik,gGeoMC,gCetvel,gOruntu,gKesirBoya,gNLZipla,gVeri,gTekCiftMC,gDuzlem,gEksik];
 
 /* ---------- CSS ---------- */
 const CSS=`
@@ -703,7 +702,7 @@ function mamaRef(){return firebase.firestore().collection('aile').doc('mila-katy
 async function loadMama(){if(!fbUser()){Q.mama=[];return}try{const s=await mamaRef().orderBy('tsLocal','desc').limit(40).get();Q.mama=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(d=>!d.done)}catch(e){Q.mama=[]}}
 
 function home(){
-  const h=hist().slice(-5).reverse();const hata=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma');const best=LS.get('mila-quiz-yaris',0);const mode=lvMode();const ders=DERS(),kar=ders==='ing'?'ingkarisik':'karisik';
+  const h=hist().slice(-5).reverse();const hata=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma'&&!/^Saat/.test(q.topic));const best=LS.get('mila-quiz-yaris',0);const mode=lvMode();const ders=DERS(),kar=ders==='ing'?'ingkarisik':'karisik';
   const lvStars=t=>{const l=lvOf(t);return `<i class="lv">${'●'.repeat(l)}${'○'.repeat(4-l)}</i>`};
   Q.root.innerHTML=`<div class="qz-top"><h2>Quiz</h2><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>
   <div class="qz-body">
@@ -725,7 +724,7 @@ function home(){
 function startList(list,mode,topic){Q.snaps=[];Q.list=list;Q.mode=mode;Q.topic=topic;Q.i=0;Q.stars=0;Q.res=[];Q.newBadge=null;show()}
 function start(topic,fresh){if(!fresh&&resume(topic))return;LV=lvOf(topic);startList(TOPICS[topic].gen().map(g=>g()),'topic',topic)}
 function startDaily(cb){Q.cb=cb;if(resume('gunluk'))return;LV=lvOf('karisik');startList((LV<3?shuffle(DAILY).slice(0,5):shuffle([...shuffle(DAILY).slice(0,LV===4?1:3),...shuffle(zorHepsi()).slice(0,LV===4?4:2).flatMap(k=>zorSor(k,1))])).map(g=>g()),'daily','gunluk')}
-function startHata(fresh){if(!fresh&&resume('hata'))return;const h=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma');if(!h.length)return;startList(shuffle(h).slice(0,10),'hata','hata')}
+function startHata(fresh){if(!fresh&&resume('hata'))return;const h=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma'&&!/^Saat/.test(q.topic));if(!h.length)return;startList(shuffle(h).slice(0,10),'hata','hata')}
 function startMama(){if(resume('mama'))return;if(!Q.mama.length)return;startList(Q.mama.slice().reverse().map(d=>({topic:"Mama'nın sorusu",text:d.q,say:d.q,lang:d.lang||'en',type:d.kind==='num'?'pad':d.kind==='mc'?'mc':'text',answer:d.kind==='num'?+d.answer:String(d.answer),options:d.kind==='mc'?shuffle((d.options||[]).concat([String(d.answer)]).filter((v,i,a)=>v&&a.indexOf(v)===i)):null,_id:d.id})),'mama','mama')}
 function header(rv){return `<div class="qz-top"><button class="qz-x" data-a="home" aria-label="Geri">‹</button><div class="qz-prog">${Q.list.map((_,i)=>`<i ${i<=Q.res.length?`data-rv="${i}"`:''} class="${i<Q.res.length?(Q.res[i]===2?'ok':Q.res[i]===1?'half':'bad'):i===Q.res.length&&rv==null?'cur':''}${rv===i?' view':''}${i===Q.res.length&&rv!=null?' cur2':''}"></i>`).join('')}</div><div class="qz-stars">${STAR}${Q.stars}</div><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>`}
 function padHtml(){return `<div class="qz-padwrap"><div class="qz-disp" id="qzDisp">?</div><div id="qzInput"></div></div><div class="qz-heard" id="qzHeard"></div>`}

@@ -27,7 +27,6 @@ const PROB={
  ()=>{const d=R(3,9),k=R(12,30);return{t:`Ada'nın ${k+2*d} cevizi, Kaan'ın ${k} cevizi var. Ada, Kaan'a kaç ceviz verirse cevizleri eşit olur?`,ans:d,h:'Biri azalırken öteki artıyor. Küçük bir sayıyla dene.',w:`Ada: ${k+2*d} − ${d} = ${k+d}. Kaan: ${k} + ${d} = ${k+d}`}},
  ()=>{const x=R(20,60),a=R(12,30),b=R(5,19);return{t:`Aklımdan bir sayı tuttum. ${a} ekledim, sonra ${b} çıkardım ve ${x+a-b} buldum. Tuttuğum sayı kaçtı?`,ans:x,h:'Sondan başa git, işlemleri tersine çevir.',w:`${x+a-b} + ${b} = ${x+a}, ${x+a} − ${a} = ${x}`}},
  ()=>{const a=R(20,35),b=R(3,8),c=R(9,15);return{t:`Lale ${a} yaşında. Kerem, Lale'den ${b} yaş küçük. Aslı, Kerem'den ${c} yaş büyük. Aslı kaç yaşında?`,ans:a-b+c,h:'Önce Kerem\'in yaşını bul.',w:`Kerem: ${a} − ${b} = ${a-b}. Aslı: ${a-b} + ${c} = ${a-b+c}`}},
- ()=>{const h=R(8,11),m=R(4,10)*5,n=R(1,6)*5;return{t:`Tren saat ${h}:${m} olunca kalktı, saat ${h+1}:${String(n).padStart(2,'0')} olunca vardı. Yolculuk kaç dakika sürdü?`,ans:60-m+n,h:`Önce saat ${h+1}:00 olana kadar say.`,w:`${60-m} + ${n} = ${60-m+n} dakika`}},
  ()=>{const a=R(50,85),b=R(35,60),c=R(10,30);return{t:`200 lirayla ${a} liralık bir top ve ${b} liralık bir ip aldım. Sonra annem ${c} lira harçlık verdi. Şimdi kaç liram var?`,ans:200-a-b+c,h:'Harçlık parayı artırır.',w:`${a} + ${b} = ${a+b}, 200 − ${a+b} = ${200-a-b}, ${200-a-b} + ${c} = ${200-a-b+c}`}},
  ()=>{const lo=R(80,99),mid=R(102,125),hi=R(130,160);const s=[lo,mid,hi].sort(()=>Math.random()-.5);return{t:`Pazartesi ${s[0]}, salı ${s[1]}, çarşamba ${s[2]} bilet satıldı. En çok satılan gün, en az satılan günden kaç bilet fazla satıldı?`,ans:hi-lo,h:'Önce en çok ve en az satılan günü bul.',w:`${hi} − ${lo} = ${hi-lo}`}},
  ()=>{const k=R(2,5),a=R(180,260),b=R(80,140);return{t:`${k} katlı bir okulda ${a} öğrenci var. ${b} tanesi kız. Okulda kaç erkek öğrenci var?`,ans:a-b,h:'Kat sayısı bu soruda işe yarıyor mu?',w:`Kat sayısı gerekmez. ${a} − ${b} = ${a-b}`}},
@@ -91,7 +90,6 @@ const KEL=[
 [1,'Yazım','Which word is spelled correctly?','yellow',['yelow','yellov','yallow'],'yellow iki l ve w ile yazılır.'],
 [2,'Mantık','It\'s raining. Take your ___.','umbrella',['sunglasses','pillow','swimsuit'],'Yağmurda şemsiye gerekir.'],
 [2,'Soru kelimeleri','"___ is my bag?" "It\'s behind the door."','Where',['Who','When','What time'],'Cevap bir yer, soru Where olur.'],
-[2,'Saat','It\'s half past three. What time is it?','3:30',['3:00','2:30','3:15'],'half past three, üç buçuk demek.'],
 [2,'Bilmece','It has four legs, but it can\'t walk. You eat your dinner on it. What is it?','a table',['a dog','a plate','a bed'],'Dört ayaklı ama yürümez: masa.'],
 [2,'Aile','Your mother\'s sister is your ___.','aunt',['uncle','cousin','grandmother'],'Annenin kız kardeşi: teyze, aunt.'],
 [2,'Meslekler','This person puts out fires. Who is it?','a firefighter',['a baker','a dentist','a pilot'],'put out fires, yangın söndürmek demek.'],
@@ -121,8 +119,7 @@ const OKU=[
 [2,'Emma gets up at seven o\'clock. She has breakfast with her dad. Her mum is a nurse, so she goes to work very early. Emma walks to school with her friend Lily.',[
  ['Who does Emma have breakfast with?','her dad',['her mum','Lily','her teacher'],'"breakfast with her dad" yazıyor.'],
  ['Why does Emma\'s mum leave early?','Because she is a nurse.',['Because she is late.','Because she walks to school.','Because she isn\'t hungry.'],'"so", bu yüzden demek.'],
- ['How does Emma go to school?','on foot',['by bus','by car','by bike'],'walk, yürümek; on foot, yürüyerek demek.'],
- ['What time does Emma get up?','7:00',['7:30','6:00','8:00'],'"seven o\'clock" saat yedi.']]],
+ ['How does Emma go to school?','on foot',['by bus','by car','by bike'],'walk, yürümek; on foot, yürüyerek demek.']]],
 [2,'Ben has three pets: a cat, a rabbit and a parrot. The cat sleeps all day. The rabbit eats carrots. The parrot can say "Good morning!", but it says it at night.',[
  ['How many pets does Ben have?','three',['two','four','one'],'"three pets" yazıyor.'],
  ['Which pet can speak?','the parrot',['the cat','the rabbit','the dog'],'parrot, papağan demek.'],
