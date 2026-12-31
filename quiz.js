@@ -1,5 +1,5 @@
 /* Mila Quiz — Matematik (2. sınıf), 4 seviye. Çok adımlı problemler quiz-ek.js'te. Türkçe ve İngilizce yakında:
-   İngilizce soruları hazır, ING_ACIK=true yapılınca açılır.
+   İngilizce: Amaze Level 2 kitabına göre Ünite 1–9 (quiz-en.js).
    Soru türleri: şıklı, sayı tuşlu (+sesli cevap), eşleştirme (çizgi), boyama, bloklarla sayı, karşılaştırma.
    Her soruda: sesli okuma, karalama tahtası. Sonuçlar cihazda (localStorage 'mila-quiz'). */
 (function(){
@@ -223,7 +223,7 @@ function gVeri(){const k2=LV>=3;const ks=Object.keys(FRU);let c;do{c=ks.map(()=>
 
 /* ---------- ek içerik (quiz-ek.js): çok adımlı problemler, İngilizce ---------- */
 const EK=window.MilaEk||null;
-const ING_ACIK=false;
+const ING_ACIK=true;
 /* aynı soru, havuzdaki hepsi çıkana kadar tekrar gelmez */
 function draw(key,n,count){const B=LS.get('mila-quiz-bag',{});let bag=(B[key]||[]).filter(i=>i<n);const out=[];
   while(out.length<Math.min(count,n)){if(!bag.length)bag=shuffle(Array.from({length:n},(_,i)=>i).filter(i=>!out.includes(i)));out.push(bag.pop())}
@@ -360,14 +360,22 @@ const TOPICS={
  geometri:{n:'Geometri',d:'Cisimler, şekiller, simetri',gen:()=>shuffle([gGeoMC,gEslestirGeo,gBoyaGeo,gGeoYuz,gDuzlem,gDuzlem,gSimetri,gSimetri,gGeoMC,gBoyaGeo])},
  veri:{n:'Veri',d:'Resimli tablo okuma',gen:()=>rep(gVeri,7)}
 };
-if(EK&&ING_ACIK)Object.assign(TOPICS,{
- ingkarisik:{ders:'ing',n:'İngilizce Karışık',d:'Okuma, dil bilgisi, kelime: 12 soru',gen:()=>hazir([...shuffle([...enPool('DIL',4),...enPool('KEL',3),...enSoz(2),enEsle()]),...enOku(1,2)])},
- ingoku:{ders:'ing',n:'Okuma ve Anlama',d:'Kısa hikâyeyi oku, soruları cevapla',gen:()=>hazir(enOku(2,4))},
- ingdil:{ders:'ing',n:'Dil Bilgisi',d:'Cümleyi tamamla, yanlışı bul',gen:()=>hazir(enPool('DIL',8))},
- ingkelime:{ders:'ing',n:'Kelime ve Bilmece',d:'Kelimeler, bilmeceler, yazma',gen:()=>hazir(shuffle([...enPool('KEL',5),...enSoz(4),enEsle()]))}
-});
+/* İngilizce: Amaze Level 2 kitabı (quiz-en.js), ünite ünite */
+const EN=window.MilaEN||null;
+function enItem(it,unit){const t=it[0],T=unit.replace(/^Unit \d+ · /,'');
+  const big=e=>`<div style="font-size:84px;line-height:1.1;text-align:center;margin:6px 0">${e}</div>`;
+  if(t==='pic')return{topic:T,text:'What is this?',say:'What is this?',lang:'en',html:big(it[1]),type:'mc',answer:it[2],options:shuffle([it[2],...it[3]]),why:`${it[1]} = ${it[2]}`};
+  if(t==='pick'){const m=it[3];return{topic:T,text:it[1],say:it[1],lang:'en',type:'mc',answer:m[it[2]],options:shuffle(Object.values(m)),big:false,why:`${m[it[2]]} doğru cevap.`}}
+  if(t==='spell')return{topic:T,text:`Write the word. (${it[2].length} letters, first letter: ${it[2][0]})`,say:'Write the word.',lang:'en',html:big(it[1]),type:'text',answer:it[2],why:`${it[1]} = ${it[2]}`};
+  if(t==='match')return{topic:T,text:it[1],say:it[1],lang:'en',type:'match',pairs:shuffle(it[2]).map(([l,r])=>({l,r}))};
+  if(t==='yn')return{topic:T,text:it[2],say:it[1]+' . '+it[2],lang:'en',html:`<div class="qz-pass">${esc(it[1])}</div>`,type:'mc',answer:it[3],options:['Yes','No'],why:it[3]==='Yes'?'Metinde böyle yazıyor.':'Metinde böyle yazmıyor.'};
+  return enQ(T,it[1],it[2],it[3],it[4]||'',it[5]||'')}
+function enUnit(u,n){const idx=draw('EN'+u.k,u.items.length,n);return idx.map(i=>enItem(u.items[i],u.n))}
+if(EN&&ING_ACIK){const tp={};EN.UNITS.forEach(u=>{tp[u.k]={ders:'ing',n:u.n,d:u.d+': 10 soru',gen:()=>hazir(enUnit(u,10))}});
+  tp.enkarisik={ders:'ing',n:'İngilizce Karışık',d:'Bütün ünitelerden 12 soru',gen:()=>hazir(shuffle(EN.UNITS.flatMap(u=>enUnit(u,2))).slice(0,12))};
+  Object.assign(TOPICS,tp)}
 const isIng=t=>!!(TOPICS[t]&&TOPICS[t].ders==='ing');
-const DERS=()=>EK&&ING_ACIK&&LS.get('mila-quiz-ders','mat')==='ing'?'ing':'mat';
+const DERS=()=>EN&&ING_ACIK&&LS.get('mila-quiz-ders','mat')==='ing'?'ing':'mat';
 /* seviye 3: konunun üçte biri çok zor havuzdan; seviye 4: tamamı */
 Object.keys(TOPICS).filter(t=>!isIng(t)&&t!=='problem').forEach(t=>{const eski=TOPICS[t].gen;TOPICS[t].gen=()=>{if(LV<3)return eski();
   if(t==='karisik')return LV===4?shuffle(zorHepsi().flatMap(k=>zorSor(k,1))).slice(0,12):shuffle([...eski().slice(0,7),...shuffle(zorHepsi()).slice(0,5).flatMap(k=>zorSor(k,1))]);
@@ -702,12 +710,12 @@ function mamaRef(){return firebase.firestore().collection('aile').doc('mila-katy
 async function loadMama(){if(!fbUser()){Q.mama=[];return}try{const s=await mamaRef().orderBy('tsLocal','desc').limit(40).get();Q.mama=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(d=>!d.done)}catch(e){Q.mama=[]}}
 
 function home(){
-  const h=hist().slice(-5).reverse();const hata=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma'&&!/^Saat/.test(q.topic));const best=LS.get('mila-quiz-yaris',0);const mode=lvMode();const ders=DERS(),kar=ders==='ing'?'ingkarisik':'karisik';
+  const h=hist().slice(-5).reverse();const hata=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma'&&!/^Saat/.test(q.topic));const best=LS.get('mila-quiz-yaris',0);const mode=lvMode();const ders=DERS(),kar=ders==='ing'?'enkarisik':'karisik';
   const lvStars=t=>{const l=lvOf(t);return `<i class="lv">${'●'.repeat(l)}${'○'.repeat(4-l)}</i>`};
   Q.root.innerHTML=`<div class="qz-top"><h2>Quiz</h2><button class="qz-x" data-a="close" aria-label="Kapat">×</button></div>
   <div class="qz-body">
    <div class="qz-subj"><button class="m${ders==='mat'?' on':''}" data-ders="mat"><b>Matematik</b><span>${nTopics('mat')} konu</span></button>
-    <button class="t soon" data-a="soon"><b>Türkçe</b><i>Yakında</i></button>${EK&&ING_ACIK?`<button class="e${ders==='ing'?' on':''}" data-ders="ing"><b>İngilizce</b><span>${nTopics('ing')} konu</span></button>`:'<button class="e soon" data-a="soon"><b>İngilizce</b><i>Yakında</i></button>'}</div>
+    <button class="t soon" data-a="soon"><b>Türkçe</b><i>Yakında</i></button>${EN&&ING_ACIK?`<button class="e${ders==='ing'?' on':''}" data-ders="ing"><b>İngilizce</b><span>${nTopics('ing')} konu</span></button>`:'<button class="e soon" data-a="soon"><b>İngilizce</b><i>Yakında</i></button>'}</div>
    <div class="qz-special">
     <button class="main${doneOf(kar)?' done':''}" data-topic="${kar}">${STAR}<div><b>${TOPICS[kar].n}</b><span>${(()=>{const g=getSess(kar);return g?`Kaldığın yer: ${g.res.length+1}. soru`:doneOf(kar)?'✓ Bitti · tekrar oynayabilirsin':TOPICS[kar].d})()}</span></div></button>
     <button class="sp y" data-a="yaris"><b>1 Dakika Yarışı</b><span>Rekorun: ${best}</span></button>
