@@ -1022,13 +1022,16 @@ function check(q){
   if(q.type==='sym'){const want=new Set(q.cells.map(k=>{const [r,c]=k.split(',').map(Number);return r+','+(7-c)}));let ok=want.size===Q.sg.size&&[...want].every(k=>Q.sg.has(k));
     if(ok){Q.locked=true;finish(Q.tries===0?2:1,true)}else wrongOnce('Aynaya bir daha bak!',()=>{Q.sg=want;$('#qzSym').innerHTML=symGrid(q)});return}
 }
-function fb(ok,txt){const f=$('#qzFb');if(!f)return;f.className='qz-fb'+(ok?'':' no');f.innerHTML=(ok?STAR:'')+`<b>${esc(txt)}</b>`;void f.offsetWidth;f.classList.add('show');if(!ok)say(pick(['no1','no2','no3']));clearTimeout(fb.t);fb.t=setTimeout(()=>f.classList.remove('show'),1400)}
+function fb(ok,txt){const f=$('#qzFb');if(!f)return;f.className='qz-fb'+(ok?'':' no');
+  const key=ok?pick(['ok1','ok2','ok3','ok4','ok5','ok6','ok7','ok8']):pick(['no1','no2','no3']);const ek=ENG()&&CLIPS['en_'+key]?'en_'+key:key;const spoken=CLIPS[ek];
+  const extra=!ok&&txt&&txt!=='Bir daha dene!'?`<small style="display:block;font-size:.55em;margin-top:4px">${esc(txt)}</small>`:'';
+  f.innerHTML=(ok?STAR:'')+`<b>${esc(spoken)}${extra}</b>`;void f.offsetWidth;f.classList.add('show');say(key);clearTimeout(fb.t);fb.t=setTimeout(()=>f.classList.remove('show'),1400)}
 function ansText(q){if(q.type==='mcimg'){const n={...SHNAME,...FLATN};return n[q.answer]||'işaretli olan'}if(q.type==='clock')return fmtT(q.answer.h,q.answer.m);if(['match','color','sort','sym','frac'].includes(q.type))return 'yeşil gösterilen';if(q.type==='money')return q.answer+' lira';return q.answer}
 function finish(got,ok){
   const q=Q.list[Q.i];Q.res.push(got);Q.stars+=got;
   {const a=$('.qz-ans');const cl=x=>{x=(x||'').replace(/<canvas[^>]*><\/canvas>/g,'');return x.length>60000?'':x};const fin=a?a.innerHTML:'';
    const skip=q.type==='pad'||q.type==='text';Q.snaps=Q.snaps||[];Q.snaps[Q.i]={h:skip?'':cl(Q.mine||fin),c:skip||!Q.mine?'':cl(fin),att:Q.att||[],got};}
-  if(ok){fb(true,pick(['Harika!','Süper!','Aferin Mila!','Çok güzel!','Bravo!']));confetti(10);say(pick(['ok1','ok2','ok3','ok4','ok5','ok6','ok7','ok8']))}
+  if(ok){fb(true);confetti(10)}
   // hata defteri
   const H=LS.get('mila-quiz-hata',[]);const key=q.text+'|'+JSON.stringify(q.answer);
   if(Q.mode!=='mama'){if(got===0&&Q.mode!=='hata'){if(!H.some(x=>x._k===key)){H.push(Object.assign({},q,{_k:key}));LS.set('mila-quiz-hata',H.slice(-25))}}
