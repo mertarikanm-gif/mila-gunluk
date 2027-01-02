@@ -39,6 +39,25 @@ const T=[
    +P('M385,368 L365,460 L385,465 L402,374 Z')+C(375,476,16)+P('M552,340 C600,320 625,280 640,240 L660,250 C645,300 615,345 565,368 Z')+C(653,232,19)
    +C(650,628,55)+P('M650,606 L671,621 L663,646 L637,646 L629,621 Z')+P('M650,606 L650,573 M671,621 L702,610 M663,646 L682,673 M637,646 L618,673 M629,621 L598,610')
    +P('M60,700 L940,700')+P('M120,700 L135,668 L150,700 M200,700 L212,676 L224,700 M790,700 L805,665 L820,700 M880,700 L890,680 L900,700')},
+ {id:'skriniar',n:'Škriniar 37',say:'cz_skriniar',anim:{type:'wave',parts:[{d:'M548,318 L612,150 L690,160 L672,232 L572,372 Z',pv:[556,340],amp:.35},{d:'M392,318 L328,150 L250,160 L268,232 L368,372 Z',pv:[384,340],amp:-.35}],hop:1},
+  svg:`<defs><clipPath id="skS"><path d="M405,300 L535,300 L548,330 L548,480 L392,480 L392,330 Z"/></clipPath></defs>`
+   +P('M392,180 C388,110 552,110 548,180 C548,150 530,128 470,126 C410,128 392,150 392,180 Z')+P('M400,150 C420,118 520,118 540,150')
+   +C(470,200,76)+E(392,205,12,20)+E(548,205,12,20)
+   +P('M404,214 C404,262 432,292 470,294 C508,292 536,262 536,214 C528,246 508,258 470,258 C432,258 412,246 404,214 Z')
+   +P('M444,266 Q470,280 496,266')+P('M436,180 L458,176 M482,176 L504,180')+E(447,196,7,9,1)+E(493,196,7,9,1)+P('M470,200 L464,232 L476,234')
+   +P('M450,276 L470,300 L490,276')
+   +P('M405,300 L535,300 L548,330 L548,480 L392,480 L392,330 Z')
+   +`<g clip-path="url(#skS)">`+[414,436,458,480,502,524].map(x=>P(`M${x},290 L${x},490`)).join('')+`</g>`
+   +P('M440,300 L470,330 L500,300')
+   +`<text x="470" y="445" font-size="72" font-family="Grandstander,Arial" font-weight="700" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke">37</text>`
+   +P('M405,300 L360,318 L330,240 L365,225 L392,285 Z')+P('M535,300 L580,318 L610,240 L575,225 L548,285 Z')
+   +P('M330,240 L300,170 L335,158 L365,225 Z')+P('M610,240 L640,170 L605,158 L575,225 Z')+C(310,150,24)+C(630,150,24)
+   +P('M328,228 L368,212 L376,232 L336,248 Z')+`<text x="352" y="238" font-size="18" font-family="Grandstander,Arial" font-weight="700" text-anchor="middle" fill="${INK}" stroke="none" transform="rotate(-22 352 232)">C</text>`
+   +P('M392,480 L548,480 L556,560 L480,560 L470,520 L460,560 L384,560 Z')
+   +P('M398,560 L455,560 L452,650 L402,650 Z')+P('M485,560 L542,560 L538,650 L488,650 Z')+P('M400,588 L454,588 M401,606 L453,606 M486,588 L540,588 M487,606 L539,606')
+   +P('M402,650 L452,650 L456,682 L380,682 C380,664 390,656 402,650 Z')+P('M488,650 L538,650 L560,682 L484,682 Z')
+   +P('M60,700 L940,700')+star(150,170,28)+star(820,180,24)+C(760,620,48)+P('M760,600 L778,613 L771,635 L749,635 L742,613 Z')
+   +P('M120,700 L135,668 L150,700 M850,700 L862,676 L874,700')},
  {id:'unicorn',n:'Tek Boynuzlu At',say:'cz_unicorn',anim:{type:'hop'},
   svg:E(470,430,170,100)+P('M600,380 L640,320 L712,352 L652,430 Z')+C(690,292,70)+E(748,322,42,31)+C(760,318,4,1)+E(700,282,8,10,1)
    +P('M680,226 L702,128 L722,228 Z')+P('M686,200 L716,190 M690,175 L712,166 M695,150 L708,146')+P('M652,236 L652,194 L680,224 Z')
@@ -268,7 +287,7 @@ function playAnim(){if(PL.on)return;const t=T.find(x=>x.id===S.tpl);const comp=c
   const pc=mk();pc.className='cz-play';root.querySelector('#czArt').appendChild(pc);
   const conf=Array.from({length:40},()=>({x:rnd(0,W),y:rnd(-H,0),v:rnd(80,200),r:rnd(4,9),c:`hsl(${rnd(0,360)},90%,60%)`,a:rnd(0,6)}));
   Object.assign(PL,{on:true,t0:null,an,parts,base,pc,g:pc.getContext('2d'),conf,comp});
-  const bub=document.createElement('div');bub.className='cz-bub';bub.textContent=t?({prenses:'Merhaba Mila! Beni ne güzel boyadın!',kahraman:'Merhaba Mila! Sen de bir kahramansın!',futbolcu:'Merhaba Mila! Hadi gol atalım!',unicorn:'Yaşasın! Çok güzel oldum!',ejderha:'Merhaba Mila! Ben minik ejderhayım!',roket:'Üç, iki, bir... Uçuyoruz!',kelebek:'Bak, uçabiliyorum!',kedi:'Miyav! Merhaba Mila!'}[t.id]||'Harika bir resim, Mila!'):'Harika bir resim, Mila!';
+  const bub=document.createElement('div');bub.className='cz-bub';bub.textContent=t?({prenses:'Merhaba Mila! Beni ne güzel boyadın!',kahraman:'Merhaba Mila! Sen de bir kahramansın!',futbolcu:'Merhaba Mila! Hadi gol atalım!',unicorn:'Yaşasın! Çok güzel oldum!',ejderha:'Merhaba Mila! Ben minik ejderhayım!',roket:'Üç, iki, bir... Uçuyoruz!',kelebek:'Bak, uçabiliyorum!',kedi:'Miyav! Merhaba Mila!',skriniar:'Merhaba Mila! Hadi sarı-lacivert boya, gol atalım!'}[t.id]||'Harika bir resim, Mila!'):'Harika bir resim, Mila!';
   setTimeout(()=>{if(PL.on){root.querySelector('#czArt').appendChild(bub);PL.bub=bub;play(t&&t.say?t.say:'cz_resim')}},500);
   pc.addEventListener('pointerdown',stopPlay);PL.end=setTimeout(stopPlay,7000)}
 function playFrame(ts){const P=PL;if(P.t0==null)P.t0=ts;const t=ts-P.t0;const g=P.g;g.clearRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(0,0,W,H);const an=P.an;
