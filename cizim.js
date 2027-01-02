@@ -138,7 +138,7 @@ function css(){if(document.getElementById('czCss'))return;const st=document.crea
 .cz-toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#3B2430;color:#fff;border-radius:14px;padding:10px 18px;font-weight:700;z-index:7}
 `;document.head.appendChild(st)}
 /* ---------- ses ---------- */
-let aud=null;function play(k){try{if(aud)aud.pause();aud=new Audio('sounds/'+k+'.mp3?v=1');aud.play().catch(()=>{})}catch(e){}}
+let aud=null;function play(k){try{if(aud)aud.pause();aud=new Audio('sounds/'+k+'.mp3?v=3');aud.play().catch(()=>{})}catch(e){}}
 /* ---------- arayüz ---------- */
 function open(cb){onClose=cb||null;css();if(root)root.remove();root=document.createElement('div');root.className='cz';
   root.innerHTML=`<div class="cz-top"><button class="cz-b" data-c="close">‹ Çık</button><h2>Çizim Stüdyosu</h2>
