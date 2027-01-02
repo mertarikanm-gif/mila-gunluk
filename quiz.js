@@ -612,9 +612,11 @@ body.qz-on #bg *{animation-play-state:paused!important}
 .qz-sol{text-align:center;font-size:20px;margin-top:10px;color:#8A6874}
 .qz-sol b{color:#3B2430;font-size:26px}
 .qz-scratch{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;border-radius:25px;touch-action:none}
-.qz-scr-bar{position:absolute;bottom:118px;left:24px;z-index:7;display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:8px;background:rgba(255,255,255,.92);padding:6px 8px;border-radius:18px}
-.qz-scr-bar button{background:#3B2430;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px}
-.qz-scr-bar .c{width:38px;height:38px;flex:0 0 auto;padding:0;border-radius:50%;border:3px solid #fff}
+.qz-scr-bar{position:fixed;top:76px;right:6px;width:82px;z-index:9;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:#fff;border:2px solid #F0D6B8;border-radius:18px;padding:8px 4px;box-shadow:0 3px 0 #F0D6B8}
+.qz-scr-bar button{background:#3B2430;color:#fff;border-radius:12px;padding:7px 4px;font-weight:700;font-size:12px;width:100%;display:flex;flex-direction:column;align-items:center;gap:2px}
+.qz-scr-bar .c{width:32px;height:32px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #E5CDB0;flex:0 0 auto}
+.qz-scr-bar .c.on{box-shadow:0 0 0 3px #3B2430}
+.qz-scr-bar .tl svg{width:20px;height:20px}.qz-scr-bar .ersz{width:100%}.qz-scr-bar .ersz input{width:100%}
 .qz-end{text-align:center;padding:30px 10px}
 .qz-end h3{font:700 44px Grandstander,sans-serif;margin:10px 0}
 .qz-end .big{font:700 80px Grandstander,sans-serif;color:#E8435A}
@@ -762,18 +764,18 @@ let clipAud=null;
 function h32(t){let h=0x811c9dc5;for(const c of unescape(encodeURIComponent(t))){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
 let ENSET=null;fetch('sounds/en/list.json?v=1',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(a=>{ENSET=new Set(a)}).catch(()=>{ENSET=new Set()});
 function stopAll(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(clipAud){try{clipAud.pause()}catch(e){}clipAud=null}}
-let TRSET=null;fetch('sounds/tr/list.json?v=1',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(a=>{TRSET=new Set(a)}).catch(()=>{TRSET=new Set()});
+let TRSET=null;fetch('sounds/tr/list.json?v=4',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(a=>{TRSET=new Set(a)}).catch(()=>{TRSET=new Set()});
 function trParts(t){t=String(t).replace(/−/g,' eksi ').replace(/▢/g,' kaç ').replace(/[◯★●▲]/g,' ').replace(/×/g,' kere ').replace(/\n/g,' ');const out=[];
   t.split(/(\d+)/).forEach(p=>{if(/^\d+$/.test(p))out.push('n'+(+p));else{const s=p.replace(/\s+/g,' ').trim();if(/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(s))out.push(h32(s))}});return out}
 function playSeq(urls){let i=0;const A=urls.map(u=>{const a=new Audio(u);a.preload='auto';return a});const nx=()=>{if(i>=A.length){clipAud=null;return}const a=A[i++];clipAud=a;a.onended=nx;a.onerror=nx;a.play().catch(()=>{})};nx()}
 /* cihaz sesi kullanılmıyor: yalnız kayıtlı sesler */
 function speak(t,lang){stopAll();
   if(lang==='en'){if(ENSET){const k=h32(t);if(ENSET.has(k))playSeq(['sounds/en/'+k+'.mp3?v=1'])}return}
-  if(!TRSET)return;const P=trParts(t);if(P.length&&P.every(k=>TRSET.has(k)))playSeq(P.map(k=>'sounds/tr/'+k+'.mp3?v=3'))}
+  if(!TRSET)return;const P=trParts(t);if(P.length&&P.every(k=>TRSET.has(k)))playSeq(P.map(k=>'sounds/tr/'+k+'.mp3?v=4'))}
 try{window.speechSynthesis&&window.speechSynthesis.addEventListener&&window.speechSynthesis.addEventListener('voiceschanged',()=>{voiceTR=null})}catch(e){}
 /* profesyonel kayıtlı sesler: sounds/<anahtar>.mp3 (sounds/list.json'da listelenenler); yoksa cihaz sesi */
-const CLIPS={"ok1": "Harika!", "ok2": "Aferin Mila!", "ok3": "Süper!", "ok4": "Bravo!", "ok5": "Harikasın Mila!", "ok6": "Çok güzel!", "ok7": "Muhteşemsin Mila!", "ok8": "Aynen öyle, aferin sana!", "no1": "Bir daha dene!", "no2": "Olmadı, bir daha bak!", "no3": "Hadi, bir daha dene!", "end_karisik": "Bravo Mila! Karışık quizi bitirdin!", "end_gunluk": "Bravo Mila! Günün sorularını bitirdin!", "end_hata": "Bravo Mila! Hata defterini bitirdin!", "end_mama": "Bravo Mila! Mamanın sorularını bitirdin!", "st_hi": "Muhteşemsin! Çok güzel yıldızlar topladın.", "st_mid": "Çok iyi gidiyorsun!", "st_lo": "Bir dahaki sefere daha çok yıldız toplarız.", "badge0": "Yeni bir bronz rozet kazandın!", "badge1": "Yeni bir gümüş rozet kazandın!", "badge2": "Yeni bir altın rozet kazandın!", "soon": "Türkçe quizler çok yakında geliyor!", "y_go": "Hazır mısın? Başla!", "y_rec": "Yeni rekor! Harikasın Mila!", "y_end": "Süre bitti! Çok güzel çalıştın!", "end_en1": "Bravo Mila! İngilizce birinci üniteyi bitirdin!", "end_en2": "Bravo Mila! İngilizce ikinci üniteyi bitirdin!", "end_en3": "Bravo Mila! İngilizce üçüncü üniteyi bitirdin!", "end_en4": "Bravo Mila! İngilizce dördüncü üniteyi bitirdin!", "end_en5": "Bravo Mila! İngilizce beşinci üniteyi bitirdin!", "end_en6": "Bravo Mila! İngilizce altıncı üniteyi bitirdin!", "end_en7": "Bravo Mila! İngilizce yedinci üniteyi bitirdin!", "end_en8": "Bravo Mila! İngilizce sekizinci üniteyi bitirdin!", "end_en9": "Bravo Mila! İngilizce dokuzuncu üniteyi bitirdin!", "end_enkarisik": "Bravo Mila! İngilizce karışık quizi bitirdin!", "end_sayilar": "Bravo Mila! Sayılar ve basamaklar konusunu bitirdin!", "end_ritmik": "Bravo Mila! Ritmik sayma ve örüntü konusunu bitirdin!", "end_toplama": "Bravo Mila! Toplama işlemi konusunu bitirdin!", "end_uctoplanan": "Bravo Mila! Üç toplananlı işlemler konusunu bitirdin!", "end_islemler": "Bravo Mila! Karşılaştırma konusunu bitirdin!", "end_problem": "Bravo Mila! Problemler konusunu bitirdin!", "end_deste": "Bravo Mila! Deste ve düzine konusunu bitirdin!", "en_ok1": "Great job!", "en_ok2": "Well done, Mila!", "en_ok3": "Super!", "en_ok4": "Bravo!", "en_ok5": "You are amazing, Mila!", "en_ok6": "Very good!", "en_ok7": "Fantastic, Mila!", "en_ok8": "That's right, well done!", "en_no1": "Try again!", "en_no2": "Not quite, look again!", "en_no3": "Come on, try again!", "en_end": "Bravo Mila! You finished this unit!", "en_st_hi": "Amazing! You collected lots of stars.", "en_st_mid": "You're doing great!", "en_st_lo": "Next time we will collect more stars.", "en_badge0": "You won a new bronze badge!", "en_badge1": "You won a new silver badge!", "en_badge2": "You won a new gold badge!", "cz_acildi": "Tebrikler Mila! Bütün konuları bitirdin. Çizim stüdyosu açıldı!", "cz_kilit": "Bütün matematik ve İngilizce konularını bitirince çizim stüdyosu açılacak!"};
-let CLIPSET=null;fetch('sounds/list.json?v=2',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(a=>{CLIPSET=new Set(a)}).catch(()=>{CLIPSET=new Set()});
+const CLIPS={"ok1": "Harika!", "ok2": "Aferin Mila!", "ok3": "Süper!", "ok4": "Bravo!", "ok5": "Harikasın Mila!", "ok6": "Çok güzel!", "ok7": "Muhteşemsin Mila!", "ok8": "Aynen öyle, aferin sana!", "no1": "Bir daha dene!", "no2": "Olmadı, bir daha bak!", "no3": "Hadi, bir daha dene!", "end_karisik": "Bravo Mila! Karışık quizi bitirdin!", "end_gunluk": "Bravo Mila! Günün sorularını bitirdin!", "end_hata": "Bravo Mila! Hata defterini bitirdin!", "end_mama": "Bravo Mila! Mamanın sorularını bitirdin!", "st_hi": "Muhteşemsin! Çok güzel yıldızlar topladın.", "st_mid": "Çok iyi gidiyorsun!", "st_lo": "Bir dahaki sefere daha çok yıldız toplarız.", "badge0": "Yeni bir bronz rozet kazandın!", "badge1": "Yeni bir gümüş rozet kazandın!", "badge2": "Yeni bir altın rozet kazandın!", "soon": "Türkçe quizler çok yakında geliyor!", "y_go": "Hazır mısın? Başla!", "y_rec": "Yeni rekor! Harikasın Mila!", "y_end": "Süre bitti! Çok güzel çalıştın!", "end_en1": "Bravo Mila! İngilizce birinci üniteyi bitirdin!", "end_en2": "Bravo Mila! İngilizce ikinci üniteyi bitirdin!", "end_en3": "Bravo Mila! İngilizce üçüncü üniteyi bitirdin!", "end_en4": "Bravo Mila! İngilizce dördüncü üniteyi bitirdin!", "end_en5": "Bravo Mila! İngilizce beşinci üniteyi bitirdin!", "end_en6": "Bravo Mila! İngilizce altıncı üniteyi bitirdin!", "end_en7": "Bravo Mila! İngilizce yedinci üniteyi bitirdin!", "end_en8": "Bravo Mila! İngilizce sekizinci üniteyi bitirdin!", "end_en9": "Bravo Mila! İngilizce dokuzuncu üniteyi bitirdin!", "end_enkarisik": "Bravo Mila! İngilizce karışık quizi bitirdin!", "end_sayilar": "Bravo Mila! Sayılar ve basamaklar konusunu bitirdin!", "end_ritmik": "Bravo Mila! Ritmik sayma ve örüntü konusunu bitirdin!", "end_toplama": "Bravo Mila! Toplama işlemi konusunu bitirdin!", "end_uctoplanan": "Bravo Mila! Üç toplananlı işlemler konusunu bitirdin!", "end_islemler": "Bravo Mila! Karşılaştırma konusunu bitirdin!", "end_problem": "Bravo Mila! Problemler konusunu bitirdin!", "end_deste": "Bravo Mila! Deste ve düzine konusunu bitirdin!", "en_ok1": "Great job!", "en_ok2": "Well done, Mila!", "en_ok3": "Super!", "en_ok4": "Bravo!", "en_ok5": "You are amazing, Mila!", "en_ok6": "Very good!", "en_ok7": "Fantastic, Mila!", "en_ok8": "That's right, well done!", "en_no1": "Try again!", "en_no2": "Not quite, look again!", "en_no3": "Come on, try again!", "en_end": "Bravo Mila! You finished this unit!", "en_st_hi": "Amazing! You collected lots of stars.", "en_st_mid": "You're doing great!", "en_st_lo": "Next time we will collect more stars.", "en_badge0": "You won a new bronze badge!", "en_badge1": "You won a new silver badge!", "en_badge2": "You won a new gold badge!", "cz_acildi": "Tebrikler Mila! Bütün konuları bitirdin. Çizim stüdyosu açıldı!", "cz_kilit": "Bütün matematik ve İngilizce konularını bitirince çizim stüdyosu açılacak!", "ipucu": "İpucu ister misin? Sarı düğmeye bas.", "en_ipucu": "Do you want a hint? Tap the yellow button."};
+let CLIPSET=null;fetch('sounds/list.json?v=4',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(a=>{CLIPSET=new Set(a)}).catch(()=>{CLIPSET=new Set()});
 /* İngilizce quizde arayüz de İngilizce */
 const ENG=()=>!!(Q&&Q.topic&&isIng(Q.topic)&&Q.mode!=='yaris');
 const TRX=[["Sonraki soru ›","Next question ›"],["Devam et ›","Continue ›"],["Sonucu gör","See results"],["Kontrol et","Check"],["Hepsini sil","Clear all"],["Tuşlar","Keys"],["Kalem","Pen"],["Silgi","Eraser"],["Tamam","OK"],
@@ -781,7 +783,7 @@ const TRX=[["Sonraki soru ›","Next question ›"],["Devam et ›","Continue �
 ["Biraz daha çalışalım, yaparsın!","Let's practise a bit more, you can do it!"],["İlk denemede doğru!","Correct on the first try!"],["İkinci denemede doğru.","Correct on the second try."],["Bu soruda zorlandın.","This one was tricky."],
 ["Doğru cevap","Correct answer"],["Senin cevabın","Your answer"],["Gözden geçir","Review"],["Quiz bitti!","Quiz finished!"],["yıldız topladın","stars collected"],["Yeni rozet","New badge"],["Hata defteri","Mistake notebook"],
 ["Bir sonraki sefer biraz daha kolay sorularla devam edeceğiz.","Next time we'll continue with a little easier questions."],["Eksik kaldı, devam!","Not finished yet, keep going!"],["Cevabı parmağınla kutuya yaz.","Write the answer in the box with your finger."],
-["Kırmızı mikrofona basıp cevabı söyleyebilirsin.","Tap the red microphone and say the answer."],["Listeye dön","Back to the list"],["Tekrar oyna","Play again"],["Başka konu seç","Choose another unit"],["Mama'ya gönder","Send to Mama"],["Önce hepsini yerleştir!","Place them all first!"]];
+["Kırmızı mikrofona basıp cevabı söyleyebilirsin.","Tap the red microphone and say the answer."],["Listeye dön","Back to the list"],["Tekrar oyna","Play again"],["İpucu al","Get a hint"],["İpucu:","Hint:"],["Başka konu seç","Choose another unit"],["Mama'ya gönder","Send to Mama"],["Önce hepsini yerleştir!","Place them all first!"]];
 function trNode(n){let t=n.nodeValue,o=t;TRX.forEach(([a,b])=>{if(t.indexOf(a)>=0)t=t.split(a).join(b)});t=t.replace(/(\d+)\. soru/g,'Question $1');if(t!==o)n.nodeValue=t}
 function trRoot(){if(!ENG()||!Q.root||!Q.root.querySelector('.qz-tag,.qz-end'))return;const w=document.createTreeWalker(Q.root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNode(n);
   Q.root.querySelectorAll('[aria-label],[title]').forEach(e=>{if(e.title==='Soruyu oku')e.title='Read the question';if(e.getAttribute('aria-label')==='Elle yaz')e.setAttribute('aria-label','Write')})}
@@ -789,7 +791,7 @@ let trMO=null;function trWatch(){if(trMO||!Q.root)return;trMO=new MutationObserv
 
 function say(keys){keys=(Array.isArray(keys)?keys:[keys]).map(k=>{if(!ENG())return k;const e='en_'+(k.startsWith('end_')?'end':k);return CLIPS[e]?e:k}).filter(k=>CLIPS[k]);if(!keys.length)return;
   stopAll();
-  if(CLIPSET&&keys.every(k=>CLIPSET.has(k))){let i=0;const nx=()=>{if(i>=keys.length){clipAud=null;return}const a=new Audio('sounds/'+keys[i++]+'.mp3?v=3');clipAud=a;a.onended=nx;a.onerror=nx;a.play().catch(()=>{})};nx();return}
+  if(CLIPSET&&keys.every(k=>CLIPSET.has(k))){let i=0;const nx=()=>{if(i>=keys.length){clipAud=null;return}const a=new Audio('sounds/'+keys[i++]+'.mp3?v=4');clipAud=a;a.onended=nx;a.onerror=nx;a.play().catch(()=>{})};nx();return}
   }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const NUMW={'sıfır':0,'bir':1,'iki':2,'üç':3,'dört':4,'beş':5,'altı':6,'yedi':7,'sekiz':8,'dokuz':9,'on':10,'yirmi':20,'otuz':30,'kırk':40,'elli':50,'altmış':60,'yetmiş':70,'seksen':80,'doksan':90,'yüz':100};
@@ -869,7 +871,7 @@ function home(){
   </div>`;
   if(!Q.mamaLoading){Q.mamaLoading=true;loadMama().then(()=>{Q.mamaLoading=false;const b=Q.root.querySelector('#qzMamaT');if(b){b.disabled=!Q.mama.length&&!getSess('mama');b.querySelector('span').textContent=Q.mama.length?Q.mama.length+' yeni soru':(fbUser()?'Yeni soru yok':'Mesajlara giriş yapılmamış')}})}
 }
-function startList(list,mode,topic){Q.snaps=[];Q.list=list;Q.mode=mode;Q.topic=topic;Q.i=0;Q.stars=0;Q.res=[];Q.newBadge=null;show()}
+function startList(list,mode,topic){Q.snaps=[];Q.list=list;Q.mode=mode;Q.topic=topic;Q.i=0;Q.stars=0;Q.hints=0;Q.res=[];Q.newBadge=null;show()}
 function start(topic,fresh){if(!fresh&&resume(topic))return;LV=lvOf(topic);startList(TOPICS[topic].gen().map(g=>g()),'topic',topic)}
 function startDaily(cb){Q.cb=cb;if(resume('gunluk'))return;LV=lvOf('karisik');startList((LV<3?shuffle(DAILY).slice(0,5):shuffle([...shuffle(DAILY).slice(0,LV===4?1:3),...shuffle(zorHepsi()).slice(0,LV===4?4:2).flatMap(k=>zorSor(k,1))])).map(g=>g()),'daily','gunluk')}
 function startHata(fresh){if(!fresh&&resume('hata'))return;const h=LS.get('mila-quiz-hata',[]).filter(q=>q.topic!=='Çarpma'&&!/^Saat/.test(q.topic));if(!h.length)return;startList(shuffle(h).slice(0,10),'hata','hata')}
@@ -881,7 +883,7 @@ function writePad(){return `<div class="qz-write"><canvas id="qzWc"></canvas><di
 function setInput(){const box=$('#qzInput');if(!box)return;const w=LS.get('mila-quiz-write',false);box.innerHTML=w?writePad():keypad();
   $('#qzHeard').textContent=w?'Cevabı parmağınla kutuya yaz.':(SR&&!micOff()?'Kırmızı mikrofona basıp cevabı söyleyebilirsin.':'');if(w)setupWrite()}
 function show(){
-  stopMic();
+  stopMic();hintArm();
   const q=Q.list[Q.i];Q.tries=0;Q.locked=false;Q.val='';Q.sel=null;Q.given=null;Q.att=[];Q.mine=null;Q.rv=null;
   let ans='';
   if(q.type==='mc'){const long=q.options.some(v=>String(v).length>6);ans=`<div class="qz-mc${long?' txt':''}">${q.options.map(v=>`<button data-mc="${esc(v)}">${esc(v)}</button>`).join('')}</div>`}
@@ -1033,8 +1035,17 @@ function fb(ok,txt){const f=$('#qzFb');if(!f)return;f.className='qz-fb'+(ok?'':'
   const extra=!ok&&txt&&txt!=='Bir daha dene!'?`<small style="display:block;font-size:.55em;margin-top:4px">${esc(txt)}</small>`:'';
   f.innerHTML=(ok?STAR:'')+`<b>${esc(spoken)}${extra}</b>`;void f.offsetWidth;f.classList.add('show');say(key);clearTimeout(fb.t);fb.t=setTimeout(()=>f.classList.remove('show'),1400)}
 function ansText(q){if(q.type==='mcimg'){const n={...SHNAME,...FLATN};return n[q.answer]||'işaretli olan'}if(q.type==='clock')return fmtT(q.answer.h,q.answer.m);if(['match','color','sort','sym','frac'].includes(q.type))return 'yeşil gösterilen';if(q.type==='money')return q.answer+' lira';return q.answer}
+/* ---------- ipucu: 1 dakika cevapsız kalınca ---------- */
+function hintText(q){if(q.hint)return q.hint;const en=ENG();
+  if(q.type==='mc'&&Array.isArray(q.options)){const w=shuffle(q.options.filter(o=>o!==q.answer))[0];if(w!=null)return en?`"${w}" is not the answer.`:(typeof w==='number'?`${w} doğru cevap değil.`:`"${w}" doğru cevap değil.`)}
+  if(typeof q.answer==='number'){const lo=Math.floor(q.answer/10)*10;return en?`The answer is between ${lo} and ${lo+10}.`:`Cevap ${lo} ile ${lo+10} arasında.`}
+  return null}
+function offerHint(q){if(Q.locked||Q.list[Q.i]!==q||Q.mode==='yaris')return;const a=$('#qzAfter');if(!a||a.querySelector('.qz-hintbtn,.qz-hint'))return;const t=hintText(q);if(!t)return;
+  a.insertAdjacentHTML('beforeend',`<button class="qz-hintbtn" style="margin-top:12px;background:#FFC531;color:#3B2430;border:0;border-radius:16px;padding:12px 20px;font:700 18px Grandstander,sans-serif;box-shadow:0 3px 0 #C99A1C">İpucu al</button>`);say('ipucu');
+  a.querySelector('.qz-hintbtn').addEventListener('click',e=>{e.stopPropagation();Q.hints=(Q.hints||0)+1;e.target.outerHTML=`<div class="qz-hint"><b>İpucu:</b> ${esc(t)}</div>`;speak(t,ENG()?'en':'tr')})}
+function hintArm(){clearTimeout(Q.ht);const q=Q.list[Q.i];if(!q)return;Q.ht=setTimeout(()=>offerHint(q),60000)}
 function finish(got,ok){
-  const q=Q.list[Q.i];Q.res.push(got);Q.stars+=got;
+  clearTimeout(Q.ht);const q=Q.list[Q.i];Q.res.push(got);Q.stars+=got;
   {const a=$('.qz-ans');const cl=x=>{x=(x||'').replace(/<canvas[^>]*><\/canvas>/g,'');return x.length>60000?'':x};const fin=a?a.innerHTML:'';
    const skip=q.type==='pad'||q.type==='text';Q.snaps=Q.snaps||[];Q.snaps[Q.i]={h:skip?'':cl(Q.mine||fin),c:skip||!Q.mine?'':cl(fin),att:Q.att||[],got};}
   if(ok){fb(true);confetti(10)}
@@ -1072,7 +1083,7 @@ function end(){
   const d=new Date();const h=hist();h.push({date:`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`,topic:TNAME(),stars:Q.stars,max});saveHist(h);
   let lvMsg='',badge=null;
   const tkey=Q.mode==='daily'?'karisik':Q.topic;
-  if(TOPICS[tkey]){const S=LS.get('mila-quiz-stats',{});const before=medalsOf(tkey);S[tkey]=S[tkey]||{stars:0,n:0};S[tkey].stars+=Q.stars;S[tkey].n++;if(Q.mode==='topic'&&(!S[tkey].bmax||Q.stars/max>=(S[tkey].best||0)/S[tkey].bmax)){S[tkey].best=Q.stars;S[tkey].bmax=max}S[tkey].done=1;if(Q.mode==='topic'&&LV===4)S[tkey].z4=1;LS.set('mila-quiz-stats',S);const after=medalsOf(tkey);if(after>before)badge=after-1;
+  if(TOPICS[tkey]){const S=LS.get('mila-quiz-stats',{});const before=medalsOf(tkey);S[tkey]=S[tkey]||{stars:0,n:0};const pen=Math.min(Q.stars,Math.max(0,(Q.hints||0)-2)*2);Q.hintPen=pen;const cr=Q.stars-pen;S[tkey].stars+=cr;S[tkey].n++;if(Q.mode==='topic'&&(!S[tkey].bmax||cr/max>=(S[tkey].best||0)/S[tkey].bmax)){S[tkey].best=cr;S[tkey].bmax=max}S[tkey].done=1;if(Q.mode==='topic'&&LV===4)S[tkey].z4=1;LS.set('mila-quiz-stats',S);const after=medalsOf(tkey);if(after>before)badge=after-1;
     if(lvMode()==='oto'&&Q.mode==='topic'){const L=LS.get('mila-quiz-lv',{});const cur=L[tkey]||2;let nl=cur;if(pct>=.85&&cur<4)nl=cur+1;else if(pct<.5&&cur>1)nl=cur-1;if(nl!==cur){L[tkey]=nl;LS.set('mila-quiz-lv',L);lvMsg=nl>cur?'Bir sonraki sefer sorular biraz daha zor olacak!':'Bir sonraki sefer biraz daha kolay sorularla devam edeceğiz.'}}}
   dropSess(sessKey());
   if(Q.mode==='daily'){const f=Q.cb||window.MilaQuiz.onDaily;if(f)try{f(Q.stars,max)}catch(e){}Q.cb=null}
@@ -1082,7 +1093,7 @@ function end(){
   Q.root.innerHTML=`<div class="qz-top"><h2>Quiz bitti!</h2><button class="qz-x" data-a="close">×</button></div><div class="qz-body"><div class="qz-end">
    <div class="st">${Array.from({length:5},(_,i)=>`<span style="opacity:${i<n?1:.18}">${STAR.replace('<svg','<svg style="animation-delay:'+i*.15+'s"')}</span>`).join('')}</div>
    <h3>${n>=4?'Muhteşemsin Mila!':n>=3?'Çok iyi gidiyorsun!':'Biraz daha çalışalım, yaparsın!'}</h3>
-   <div class="big">${Q.stars} / ${max}</div><p>yıldız topladın</p>
+   <div class="big">${Q.stars} / ${max}</div><p>yıldız topladın</p>${Q.hintPen?`<p style="font-size:15px;opacity:.8">${Q.hints} ipucu kullandın, rozet için ${Q.hintPen} yıldız eksildi.</p>`:''}
    ${badge!=null?`<div class="newbadge">${medal(badge,1)}<b>Yeni rozet: ${['Bronz','Gümüş','Altın'][badge]} ${esc(TOPICS[tkey].n)}!</b></div>`:''}
    ${lvMsg?`<p class="lvmsg">${lvMsg}</p>`:''}
    ${Q.mode==='daily'?'<p class="lvmsg">Günün 5 sorusu listende işaretlendi!</p>':''}
@@ -1233,8 +1244,8 @@ function setupMatch(){const m=$('#qzMatch');let drag=null;
 let SC=null;
 function toggleScratch(){if(SC){stopScratch();return}
   const card=$('#qzCard');if(!card)return;const cv=document.createElement('canvas');cv.className='qz-scratch';card.appendChild(cv);
-  const P=mkPad(cv,{color:'#3D8BC8',width:5,er:22});
-  const bar=document.createElement('div');bar.className='qz-scr-bar';bar.innerHTML=['#3B2430','#3D8BC8','#E8435A','#4E9E5E','#F28C1A','#8E44AD'].map((c,i)=>`<button class="c${i===0?' on':''}" data-sc="${c}" style="background:${c}"></button>`).join('')+toolRow('st')+'<button data-sc="clear">Hepsini sil</button><button data-sc="done">Bitti</button>';card.appendChild(bar);
+  const P=mkPad(cv,{color:'#3B2430',width:5,er:22});
+  const bar=document.createElement('div');bar.className='qz-scr-bar';bar.innerHTML=['#3B2430','#3D8BC8','#E8435A','#4E9E5E','#F28C1A','#8E44AD'].map((c,i)=>`<button class="c${i===0?' on':''}" data-sc="${c}" style="background:${c}"></button>`).join('')+toolRow('st')+'<button data-sc="clear">Hepsini sil</button><button data-sc="done">Bitti</button>';Q.root.appendChild(bar);
   bar.querySelector('.ersz').querySelector('input').value=22;
   bar.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('[data-st]');if(t){P.setMode(t.dataset.st);bar.querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b===t));bar.querySelector('.ersz').hidden=t.dataset.st!=='erase';return}
     const b=e.target.closest('[data-sc]');if(!b)return;const v=b.dataset.sc;if(v==='clear')P.clear();else if(v==='done')stopScratch();else{P.color=v;P.setMode('pen');bar.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x.dataset.st==='pen'));bar.querySelector('.ersz').hidden=true;bar.querySelectorAll('.c').forEach(x=>x.classList.toggle('on',x===b))}});
