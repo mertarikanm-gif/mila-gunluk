@@ -612,9 +612,9 @@ body.qz-on #bg *{animation-play-state:paused!important}
 .qz-sol{text-align:center;font-size:20px;margin-top:10px;color:#8A6874}
 .qz-sol b{color:#3B2430;font-size:26px}
 .qz-scratch{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;border-radius:25px;touch-action:none}
-.qz-scr-bar{position:absolute;top:16px;right:136px;z-index:7;display:flex;gap:8px}
+.qz-scr-bar{position:absolute;bottom:118px;left:24px;z-index:7;display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:8px;background:rgba(255,255,255,.92);padding:6px 8px;border-radius:18px}
 .qz-scr-bar button{background:#3B2430;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px}
-.qz-scr-bar .c{width:40px;height:40px;padding:0;border-radius:50%;border:3px solid #fff}
+.qz-scr-bar .c{width:38px;height:38px;flex:0 0 auto;padding:0;border-radius:50%;border:3px solid #fff}
 .qz-end{text-align:center;padding:30px 10px}
 .qz-end h3{font:700 44px Grandstander,sans-serif;margin:10px 0}
 .qz-end .big{font:700 80px Grandstander,sans-serif;color:#E8435A}
@@ -1234,7 +1234,7 @@ let SC=null;
 function toggleScratch(){if(SC){stopScratch();return}
   const card=$('#qzCard');if(!card)return;const cv=document.createElement('canvas');cv.className='qz-scratch';card.appendChild(cv);
   const P=mkPad(cv,{color:'#3D8BC8',width:5,er:22});
-  const bar=document.createElement('div');bar.className='qz-scr-bar';bar.innerHTML=['#3D8BC8','#E8435A','#3B2430'].map((c,i)=>`<button class="c${i===0?' on':''}" data-sc="${c}" style="background:${c}"></button>`).join('')+toolRow('st')+'<button data-sc="clear">Hepsini sil</button><button data-sc="done">Bitti</button>';card.appendChild(bar);
+  const bar=document.createElement('div');bar.className='qz-scr-bar';bar.innerHTML=['#3B2430','#3D8BC8','#E8435A','#4E9E5E','#F28C1A','#8E44AD'].map((c,i)=>`<button class="c${i===0?' on':''}" data-sc="${c}" style="background:${c}"></button>`).join('')+toolRow('st')+'<button data-sc="clear">Hepsini sil</button><button data-sc="done">Bitti</button>';card.appendChild(bar);
   bar.querySelector('.ersz').querySelector('input').value=22;
   bar.addEventListener('click',e=>{e.stopPropagation();const t=e.target.closest('[data-st]');if(t){P.setMode(t.dataset.st);bar.querySelectorAll('[data-st]').forEach(b=>b.classList.toggle('on',b===t));bar.querySelector('.ersz').hidden=t.dataset.st!=='erase';return}
     const b=e.target.closest('[data-sc]');if(!b)return;const v=b.dataset.sc;if(v==='clear')P.clear();else if(v==='done')stopScratch();else{P.color=v;P.setMode('pen');bar.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',x.dataset.st==='pen'));bar.querySelector('.ersz').hidden=true;bar.querySelectorAll('.c').forEach(x=>x.classList.toggle('on',x===b))}});
